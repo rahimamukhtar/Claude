@@ -1,0 +1,1075 @@
+<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Excel İmtahan Bələdçisi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tək sütunlu oxu səhifəsi (maks. 860px), yuxarıda yapışan bölmə naviqasiyası;
+   düsturlar Excel-in düstur sətri kimi, nümunə cədvəllər vərəq şəbəkəsi kimi göstərilir. */
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#15221c; --muted:#55645d; --line:#d3dcd7; --grid:#e6ece8;
+  --head:#e9efeb; --accent:#17734a; --accent-ink:#0f5a39; --accent-soft:#e2f1e9;
+  --warn:#8a5200; --warn-soft:#fff1d2; --warn-line:#e9c77f;
+  --series:#257de0; --series-soft:#d6e6fa;
+  --cs1:#f6a4a5; --cs2:#fbc9a0; --cs3:#ffe89a; --cs4:#cfe5a0; --cs5:#9ad6a8; --cs-ink:#15221c;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-head:"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1513; --surface:#171f1b; --ink:#e4ebe7; --muted:#9aa9a2; --line:#2c3933; --grid:#222d28;
+    --head:#1f2a25; --accent:#5ac892; --accent-ink:#84dbae; --accent-soft:#1b3328;
+    --warn:#f2bd66; --warn-soft:#33290f; --warn-line:#6b5524;
+    --series:#338ced; --series-soft:#1b3350;
+    --cs1:#7d3335; --cs2:#7d4f2c; --cs3:#756421; --cs4:#4f6a2a; --cs5:#2c6e42; --cs-ink:#f1f5f3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#171f1b; --ink:#e4ebe7; --muted:#9aa9a2; --line:#2c3933; --grid:#222d28;
+  --head:#1f2a25; --accent:#5ac892; --accent-ink:#84dbae; --accent-soft:#1b3328;
+  --warn:#f2bd66; --warn-soft:#33290f; --warn-line:#6b5524;
+  --series:#338ced; --series-soft:#1b3350;
+  --cs1:#7d3335; --cs2:#7d4f2c; --cs3:#756421; --cs4:#4f6a2a; --cs5:#2c6e42; --cs-ink:#f1f5f3;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--font-head);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.7rem,4.6vw,2.5rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.55rem;font-weight:700;margin-top:0}
+h3{font-size:1.15rem;font-weight:700}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent-ink)}
+code{font-family:var(--font-mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;font-size:.88em;background:var(--head);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+kbd{font-family:var(--font-mono);font-size:.82em;background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em;white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.hero{padding-block:2.2rem 1.4rem;display:flex;flex-direction:column;gap:.8rem}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:65ch}
+
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-block:1px solid var(--line)}
+.toc-in{display:flex;align-items:center;gap:.75rem;padding-block:.5rem}
+.toc-links{display:flex;gap:.25rem;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.toc-links a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.86rem;font-weight:500;padding:.3rem .6rem;border-radius:6px}
+.toc-links a:hover{background:var(--head);color:var(--ink)}
+.sep{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted);flex:none}
+.sep-btns{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sep button{font-family:var(--font-mono);font-size:.95rem;font-weight:600;width:2.1rem;height:1.9rem;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.sep button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+
+main{display:flex;flex-direction:column;gap:3.2rem;padding-block:2rem 3rem}
+section{display:flex;flex-direction:column;gap:1.1rem;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
+.sub{display:flex;flex-direction:column;gap:.7rem;margin-top:.6rem}
+.prose{max-width:68ch}
+.muted{color:var(--muted)}
+ul,ol{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.35rem;max-width:70ch}
+
+/* düstur sətri */
+.fbar{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:var(--surface);min-width:0}
+.fbar .ico{flex:none;display:flex;align-items:center;padding:0 .6rem;font-family:var(--font-head);font-style:italic;font-weight:700;color:var(--accent-ink);border-right:1px solid var(--line);background:var(--head);border-radius:6px 0 0 6px}
+.fbar code{flex:1;min-width:0;background:transparent;padding:.55rem .7rem;font-size:.86rem;line-height:1.5}
+.fbar .copy{flex:none;border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);font:500 .74rem var(--font-body);padding:0 .65rem;cursor:pointer;border-radius:0 6px 6px 0}
+.fbar .copy:hover{color:var(--ink);background:var(--head)}
+
+/* cədvəllər */
+.tblwrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:.4rem .65rem;text-align:left;vertical-align:top}
+thead th{background:var(--head);font-weight:600}
+table.plain{width:100%;background:var(--surface)}
+table.plain td:first-child{font-weight:600;white-space:nowrap}
+table.ans{background:var(--surface)}
+table.ans td{text-align:right;white-space:nowrap}
+table.ans th{white-space:nowrap}
+table.ans tbody th{font-weight:600}
+table.ans .tot,table.ans .totrow th{background:var(--head);font-weight:700}
+.cs1{background:var(--cs1);color:var(--cs-ink)}.cs2{background:var(--cs2);color:var(--cs-ink)}.cs3{background:var(--cs3);color:var(--cs-ink)}.cs4{background:var(--cs4);color:var(--cs-ink)}.cs5{background:var(--cs5);color:var(--cs-ink)}
+table.sheet{background:var(--surface);font-family:var(--font-mono);font-size:.8rem}
+table.sheet th{background:var(--head);color:var(--muted);font-weight:500;text-align:center;min-width:2rem}
+table.sheet td{white-space:nowrap}
+table.sheet .lbl{font-family:var(--font-body);font-weight:600}
+
+/* funksiya sətirləri */
+.fns{display:flex;flex-direction:column}
+.fn{display:flex;flex-direction:column;gap:.5rem;padding-block:1rem;border-top:1px solid var(--line)}
+.fn:last-child{border-bottom:1px solid var(--line)}
+.fn h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;font-family:var(--font-mono);font-size:1rem}
+.tag{font-family:var(--font-body);font-size:.72rem;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:.1rem .45rem;border-radius:999px;white-space:nowrap}
+.tag.q{color:var(--warn);background:var(--warn-soft)}
+.eg{font-size:.92rem}
+.eg b{font-weight:600}
+.trap{font-size:.9rem;color:var(--warn);background:var(--warn-soft);border-left:3px solid var(--warn-line);padding:.45rem .7rem;border-radius:0 6px 6px 0;max-width:70ch}
+.note{font-size:.93rem;background:var(--accent-soft);padding:.7rem .9rem;border-radius:8px;max-width:72ch}
+.sample{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem;font-size:.93rem;max-width:72ch}
+.sample b{font-weight:600}
+
+/* plan */
+.plan{list-style:none;padding:0;gap:0;max-width:none;border-top:1px solid var(--line)}
+.plan li{border-bottom:1px solid var(--line)}
+.plan label{display:grid;grid-template-columns:auto 4.6rem 1fr;gap:.7rem;align-items:start;padding:.6rem .2rem;cursor:pointer}
+.plan input{width:1.1rem;height:1.1rem;margin-top:.2rem;accent-color:var(--accent)}
+.plan .t{font-family:var(--font-mono);font-size:.8rem;color:var(--muted);padding-top:.15rem}
+.plan input:checked ~ .d{color:var(--muted);text-decoration:line-through}
+.progress{font-size:.86rem;color:var(--muted)}
+
+/* tapşırıq blokları */
+.task{display:flex;flex-direction:column;gap:.7rem;padding-top:1.3rem;border-top:2px solid var(--line)}
+.task h3{display:flex;flex-wrap:wrap;gap:.6rem;align-items:baseline}
+.task h3 .n{font-family:var(--font-mono);font-size:.8rem;color:var(--accent-ink);background:var(--accent-soft);padding:.15rem .5rem;border-radius:5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem}
+.steps li::before{content:counter(s);font-family:var(--font-mono);font-size:.78rem;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);width:1.45rem;height:1.45rem;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:.15rem}
+
+/* qrafiklər */
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem;display:flex;flex-direction:column;gap:.5rem}
+figcaption{font-size:.92rem;font-weight:600}
+figcaption span{display:block;font-weight:400;color:var(--muted);font-size:.84rem}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:560px;height:auto;font-family:var(--font-body)}
+svg .grid{stroke:var(--grid);stroke-width:1}
+svg .zero{stroke:var(--muted);stroke-width:1.5}
+svg .axis{stroke:var(--muted);stroke-width:1}
+svg .tick{fill:var(--muted);font-size:11px}
+svg .axt{fill:var(--muted);font-size:12px}
+svg .val{fill:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
+svg .cat{fill:var(--ink);font-size:13px;font-weight:600}
+svg .anno{fill:var(--accent-ink);font-size:11px;font-weight:600}
+svg .bar{fill:var(--series)}
+svg .bar:hover,svg .bar:focus{opacity:.8;outline:none}
+svg .whisk{stroke:var(--series);stroke-width:2}
+svg .box{fill:var(--series-soft);stroke:var(--series);stroke-width:2}
+svg .med{stroke:var(--ink);stroke-width:2.5}
+svg .mean{stroke:var(--ink);stroke-width:1.5;fill:none}
+svg .hit{fill:transparent;cursor:default}
+svg .hit:focus{outline:none;stroke:var(--accent);stroke-width:1.5}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8rem;line-height:1.4;padding:.4rem .6rem;border-radius:6px;max-width:min(320px,calc(100vw - 24px))}
+
+details{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details + details{margin-top:-.3rem}
+summary{cursor:pointer;padding:.6rem .8rem;font-weight:500;font-size:.95rem}
+details > div{padding:0 .8rem .8rem;display:flex;flex-direction:column;gap:.5rem;font-size:.93rem}
+.quiz{display:flex;flex-direction:column;gap:.6rem}
+
+footer{padding-block:1.5rem 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media (max-width:520px){
+  body{font-size:15px}
+  .sep span{display:none}
+  .plan label{grid-template-columns:auto 1fr}
+  .plan .t{grid-column:2;grid-row:1}
+  .plan .d{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="wrap hero">
+  <p class="eyebrow">Excel for Business · 8 dərs · 2 tapşırıq</p>
+  <h1>Sabahkı Excel imtahanına sıfırdan hazırlıq</h1>
+  <p class="lead">20 sual, 2 saat, hədəf 90%. Dərs slaydları, Telecom tapşırığı və Task 1 işin əsasında yığılıb. Burada yalnız dərsdə keçilən funksiyalar var, çünki tapşırıq şərtində keçilməyənlər qadağan edilib.</p>
+</header>
+
+<nav class="toc" aria-label="Bölmələr">
+  <div class="wrap toc-in">
+    <div class="toc-links">
+      <a href="#plan">Plan</a><a href="#suret">Sürət</a><a href="#qelib">Qəlib</a><a href="#fayllar">Fayllar</a><a href="#esaslar">Əsaslar</a><a href="#funksiyalar">Funksiyalar</a><a href="#dollar">$ işarəsi</a><a href="#aletler">Alətlər</a><a href="#chartlar">Chartlar</a><a href="#serh">Şərh</a><a href="#telecom">Telecom həlli</a><a href="#pivot">Pivot</a><a href="#task1">Task 1</a><a href="#sehvler">Səhvlər</a><a href="#test">Test</a>
+    </div>
+    <div class="sep" role="group" aria-label="Düsturda arqument ayırıcısı">
+      <span>Ayırıcı</span>
+      <div class="sep-btns"><button type="button" id="sep-comma" aria-pressed="true" title="Vergül">,</button><button type="button" id="sep-semi" aria-pressed="false" title="Nöqtəli vergül">;</button></div>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="plan">
+  <h2>10 saatlıq plan</h2>
+  <p class="prose">Oxumaqla əl alışmır. 10 saatın təxminən 8-i klaviaturada keçir: əvvəl qısa təkrarlar, sonra müəllimin öz tapşırığı, axırda taymerlə sınaq imtahanı. Məşq üçün <b>Excel_Meshq_ve_Sinaq.xlsx</b> faylını aç: cavabı yazan kimi ✓ və ya ✗ göstərir.</p>
+  <ul class="plan" id="planlist">
+    <li><label><input type="checkbox" id="t1"><span class="t">30 dəq</span><span class="d"><a href="#esaslar">Əsaslar</a>, <a href="#dollar">$ işarəsi</a> və <a href="#suret">Sürət</a> bölmələri. Oxuduğun hər düsturu Excel-də bir dəfə yaz.</span></label></li>
+    <li><label><input type="checkbox" id="t2"><span class="t">90 dəq</span><span class="d">Məşq faylı, <b>Meshq</b> vərəqi, 1-ci dövrə: 40 tapşırıq, vaxtsız. ✗ çıxanda <a href="#funksiyalar">Funksiyalar</a> bölməsinə bax, düzəlt, davam et.</span></label></li>
+    <li><label><input type="checkbox" id="t3"><span class="t">75 dəq</span><span class="d"><a href="#telecom">Telecom tapşırığı</a> 1–8: cədvəllər, Raw-da iki yeni sütun, Toplam, Color Scale. Müəllimin öz faylıdır, imtahana ən yaxın material budur.</span></label></li>
+    <li><label><input type="checkbox" id="t4"><span class="t">60 dəq</span><span class="d">Telecom üzərində <a href="#chartlar">chartlar</a> (Bar, Histogram, Box-Whisker) və <a href="#pivot">PivotTable</a> (Show Values As, Tabular Form, Slicer).</span></label></li>
+    <li><label><input type="checkbox" id="t5"><span class="t">45 dəq</span><span class="d"><a href="#serh">Şərh</a> bölməsini oxu. Məşq faylı, <b>Sherh</b> vərəqi: 5 hazır cədvəl, hər şərhə 4 dəqiqə, sonra nümunə ilə müqayisə.</span></label></li>
+    <li><label><input type="checkbox" id="t6"><span class="t">30 dəq</span><span class="d"><b>Meshq</b> vərəqi, 2-ci dövrə: parametrləri dəyiş, cavabları sil, taymerlə yenidən yaz. Hədəf 25 dəqiqə.</span></label></li>
+    <li><label><input type="checkbox" id="t7"><span class="t">30 dəq</span><span class="d">Fasilə. Ekrandan uzaqlaş, ye, gəz.</span></label></li>
+    <li><label><input type="checkbox" id="t8"><span class="t">120 dəq</span><span class="d">Sınaq imtahanı: <b>Imtahan</b> vərəqi, 20 sual. Taymer qur, bələdçini bağla, CAVAB vərəqlərinə baxma. Bitməsə də 120-ci dəqiqədə dayan.</span></label></li>
+    <li><label><input type="checkbox" id="t9"><span class="t">60 dəq</span><span class="d">Səhvlərin təhlili: hər ✗ sualı CAVAB_Imtahan ilə müqayisə et, düzgün düsturu üç dəfə sıfırdan yaz. Şərhlərini nümunələrlə tutuşdur.</span></label></li>
+    <li><label><input type="checkbox" id="t10"><span class="t">60 dəq</span><span class="d">Zəif yerlər: sınaqda bal itirdiyin mövzunun Meshq blokunu təkrarla. Sonda <a href="#sehvler">Səhvlər</a> cədvəli və <a href="#test">Özünü yoxla</a>. Sonra yat.</span></label></li>
+  </ul>
+  <p class="progress" id="progress">0 / 10 addım tamamlanıb</p>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Sınaqdakı nəticə</th><th>Nə deməkdir</th><th>Qalan vaxtı nəyə ver</th></tr></thead>
+    <tbody>
+      <tr><td>85+ bal, vaxta sığdın</td><td>90% hədəfi real görünür</td><td>Şərhlər və chartların səliqəsi</td></tr>
+      <tr><td>70–84 bal</td><td>Bilik var, sürət və ya bir-iki mövzu çatmır</td><td>✗ çıxan sualların mövzusu, Meshq 3-cü dövrə</td></tr>
+      <tr><td>70-dən az</td><td>Əsas düsturlar hələ oturmayıb</td><td>Yalnız COUNTIFS, SUMIFS, $, IF + AND. Day 5–6 mövzularını sona saxla</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="prose muted">Sınaq imtahanı qəsdən sıxdır və kursun bütün mövzularını əhatə edir. Əsl imtahanın suallarını bilmirəm; ilk cəhddə 2 saata sığmamağın normaldır. 90%-i heç kim zəmanət verə bilməz, amma sınaqda itirdiyin balların səbəbini bağlasan, ona ən yaxın yol budur.</p>
+</section>
+
+<section id="suret">
+  <h2>Sürət: 20 sual, 120 dəqiqə</h2>
+  <p class="prose">Bir suala orta hesabla 6 dəqiqə düşür. Sürəti düstur bilmək yox, bu altı vərdiş verir.</p>
+  <ol class="steps">
+    <li><span><b>Funksiya adını tam yazma.</b> <code>=cou</code> yaz, açılan siyahıda ox düyməsi ilə COUNTIFS-i seç, <kbd>Tab</kbd> bas. Mötərizə özü açılır.</span></li>
+    <li><span><b>Ünvanı yazma, seç.</b> Raw vərəqinə keç, sütun hərfinə kliklə: Excel <code>Raw!G:G</code> yazır. Dərhal <kbd>F4</kbd> bas: <code>Raw!$G:$G</code>. Sonra vergül.</span></li>
+    <li><span><b>Alt ipucuna bax.</b> Düsturun altındakı sarı zolaqda hazırda yazdığın arqument qalın görünür. SUMIFS-də birincinin sum_range olduğunu oradan görərsən.</span></li>
+    <li><span><b>Bir xana yaz, yoxla, sonra dart.</b> İlk xananı yazandan sonra Raw-da filterlə eyni rəqəmi yoxla. Düzdürsə sağa və aşağı dart. Səhv düsturu 20 xanaya yaymaqdan ucuzdur.</span></li>
+    <li><span><b>Uzun sütunu sürükləmə.</b> Düsturu ilk sətrə yaz, xananın sağ-aşağı küncünə iki dəfə kliklə. 10,000 sətir bir saniyəyə dolur.</span></li>
+    <li><span><b>Bəzəyi sona saxla.</b> Əvvəl bütün rəqəmlər, sonra Color Scale, sonra chart başlıqları. Format rəqəmi dəyişmir, rəqəmsiz format isə bal gətirmir.</span></li>
+  </ol>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Dəqiqə</th><th>Nə edirsən</th></tr></thead>
+    <tbody>
+      <tr><td>0–5</td><td>Bütün sualları oxu. Hansı sual hansının nəticəsinə söykənir, işarələ.</td></tr>
+      <tr><td>5–35</td><td>Raw-da yeni sütunlar. Sonrakı cədvəllər bunlara baxır, ona görə birinci bunlar.</td></tr>
+      <tr><td>35–75</td><td>Cədvəllər: düstur, Toplam, bir xananı filterlə yoxla.</td></tr>
+      <tr><td>75–95</td><td>Chartlar və Pivot.</td></tr>
+      <tr><td>95–115</td><td>Şərhlər: hər birinə 3 dəqiqə.</td></tr>
+      <tr><td>115–120</td><td>Color Scale, başlıqlar, boş qalan xana varmı, <kbd>Ctrl</kbd>+<kbd>S</kbd>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="trap">Bir sualda 8 dəqiqədən çox ilişmə. Yanına qeyd qoy, növbətiyə keç, axırda qayıt. İlişdiyin bir sual üç asan sualın vaxtını yeyir.</p>
+</section>
+
+
+<section id="qelib">
+  <h2>Tapşırıqların ortaq qəlibi</h2>
+  <p class="prose">İmtahanda 20 sual olacaq, suallarını bilmirəm. Amma Task 1 və Telecom tapşırığı eyni quruluşdadır: Summary vərəqində 10 tapşırıq, Raw vərəqində təxminən 10,000 sətir. İmtahanın da bu qəlibdə olması ehtimalı yüksəkdir. Gün 7–8 mövzuları (xətalar, Excel Table, PivotTable, Slicer) bu iki tapşırıqda yoxdur, amma kursun son dərsləridir və imtahanda çıxa bilər.</p>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>İş</th><th>Alət</th><th>Harada məşq et</th></tr></thead>
+    <tbody>
+      <tr><td>Çarpaz cədvəl: say</td><td><code>COUNTIFS</code> + <code>$</code></td><td>Telecom 1, 4 · Task 1: 1, 6</td></tr>
+      <tr><td>Çarpaz cədvəl: cəm</td><td><code>SUMIFS</code> + <code>$</code></td><td>Telecom 2, 5, 8 · Task 1: 2, 3, 6, 10</td></tr>
+      <tr><td>Nisbət cədvəli</td><td>bir cədvəl ÷ başqa cədvəl</td><td>Task 1: 4, 5</td></tr>
+      <tr><td>Raw-da yeni sütun</td><td><code>IF</code> + <code>AND</code>/<code>OR</code>, riyazi əməllər</td><td>Telecom 3, 7 · Task 1: 9</td></tr>
+      <tr><td>Toplam sətir və sütun</td><td><code>SUM</code></td><td>bütün cədvəllər</td></tr>
+      <tr><td>Şərti formatlaşdırma</td><td>Color Scale, toplamlar xaric</td><td>bütün cədvəllər</td></tr>
+      <tr><td>Chart</td><td>Bar, Line, Pie, Histogram, Box-Whisker</td><td>Telecom 6, 9, 10 · Task 1: 7, 10</td></tr>
+      <tr><td>Şərh</td><td>rəqəm + faiz + səbəb</td><td>hər cədvəlin altında</td></tr>
+      <tr><td>Pivot cədvəl</td><td>PivotTable, Show Values As, Slicer</td><td>Telecom cədvəllərini <a href="#pivot">Pivot ilə təkrar qur</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="fayllar">
+  <h2>Göndərdiyin 11 faylın analizi</h2>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Fayl</th><th>İçində nə var</th><th>Tapşırıqlarda işlənib?</th></tr></thead>
+    <tbody>
+      <tr><td>Day 1<br><span class="muted">37 slayd</span></td><td>Excel nədir. Xana = düstur + məzmun + format. Vərəq 16,384 sütun × 1,048,576 sətirdir. Məlumat tipləri: binar, rəqəmsal, mətn, tarix. <i>fx</i> düyməsi. <code>SUM</code>, <code>COUNT</code>, <code>COUNTA</code>, <code>AVERAGE</code>. Riyazi və müqayisə operatorları. <code>LEFT</code>, <code>RIGHT</code>, <code>MID</code>.</td><td>SUM və operatorlar hər yerdə. Mətn funksiyaları yox.</td></tr>
+      <tr><td>Day 2<br><span class="muted">43 slayd</span></td><td>Klaviatura ilə hərəkət. Text to Columns. <code>CONCAT</code> və <code>&amp;</code>. <code>IF</code>. Şərti formatlaşdırma. <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. Filter. Chart növləri: Scatter, Line, Bar, Pie.</td><td>Bəli: IF, Color Scale, Filter, chartlar.</td></tr>
+      <tr><td>Day 3<br><span class="muted">24 slayd</span></td><td>Filter + status sətri ilə yoxlama. <code>COUNTIFS</code>, <code>SUMIFS</code>, <code>AVERAGEIFS</code>. Sabit koordinat: <code>$</code>. Slayddakı nümunə Task 1-in 2-ci tapşırığıdır (11,752).</td><td>Bəli, ən çox işlənən dərs.</td></tr>
+      <tr><td>Day 4<br><span class="muted">29 slayd</span></td><td><code>AND</code>, <code>OR</code>, <code>IF</code> ilə birgə. Chart dizaynı: Switch Row/Column, Data Labels. Box-Whisker, Histogram, kvartillər. Remove Duplicates + Paste Transpose ilə cədvəl başlığı qurmaq.</td><td>Bəli: Telecom 3, 9, 10 birbaşa bu dərsdəndir.</td></tr>
+      <tr><td>Day 5<br><span class="muted">19 slayd</span></td><td>Tarix əslində rəqəmdir (44484 = 15.10.2021). <code>TODAY</code>, <code>DATE</code>, format kodları D / M / Y. <code>ISNUMBER</code>, <code>ISERROR</code>, <code>ISBLANK</code>. <code>SEARCH</code>.</td><td>Yox. Amma keçilib, çıxa bilər.</td></tr>
+      <tr><td>Day 6<br><span class="muted">22 slayd</span></td><td><code>VLOOKUP</code>, <code>HLOOKUP</code>, <code>XLOOKUP</code>. <code>MATCH</code>, <code>INDEX</code>, <code>INDEX</code> + <code>MATCH</code>. Array düsturu: sütunları <code>&amp;</code> ilə birləşdirib çox şərtli axtarış.</td><td>Yox. Amma keçilib, çıxa bilər.</td></tr>
+      <tr><td>Day 7<br><span class="muted">28 slayd</span></td><td>Üç xəta: <code>#N/A</code>, <code>#VALUE!</code>, <code>#NUM!</code>. Excel Table (<kbd>Ctrl</kbd>+<kbd>T</kbd>), hesablanan sütun, cədvəl üçün Slicer, Table Design. PivotTable: yaratmaq, dörd sahə (Filters, Columns, Rows, Values), Value Field Settings.</td><td>Yox. Amma keçilib, çıxa bilər.</td></tr>
+      <tr><td>Day 8<br><span class="muted">27 slayd</span></td><td>Pivot dizaynı: Compact, Outline, Tabular Form, Repeat All Item Labels. İki göstəricili pivot (Σ Values). Show Values As: % of Grand Total. Slicer və Timeline.</td><td>Yox. Son dərsdir, çıxa bilər.</td></tr>
+      <tr><td>Gün 7 dərs materialı<br><span class="muted">9 səhifə mətn</span></td><td>Day 7 slaydlarının geniş yazılı izahı və 8 təcrübi tapşırıq. Slaydlarda olmayan funksiyalar da var: IFERROR, IFNA, COUNTIF, LEN, TRIM, VALUE, SUBSTITUTE.</td><td>Məşq üçün: 8 tapşırığı SuperStore faylında et.</td></tr>
+      <tr><td>Telecom Dichotomy<br><span class="muted">.xlsx</span></td><td>Boş tapşırıq şablonu. Summary: 10 tapşırıq. Raw: 9,999 abunəçi, 9 sütun, H və I sütunları boşdur, onları sən doldurmalısan. Tam həll <a href="#telecom">aşağıdadır</a>.</td><td>Ən yaxşı məşq materialı.</td></tr>
+      <tr><td>Task 1<br><span class="muted">53 səhifə PDF</span></td><td>Sənin tamamladığın SuperStore işi: 4 səhifə Summary (10 tapşırıq, cədvəllər, 4 chart, şərhlər) və 49 səhifə Raw Data (9,994 sifariş). Analiz <a href="#task1">aşağıdadır</a>.</td><td>Nəticələrin slaydlardakı rəqəmlərlə üst-üstə düşür.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="esaslar">
+  <h2>Əsaslar: ilk 15 dəqiqə</h2>
+  <ul>
+    <li>Hər düstur <code>=</code> işarəsi ilə başlayır. <kbd>Enter</kbd> təsdiqləyir, <kbd>Esc</kbd> ləğv edir, <kbd>F2</kbd> xananı redaktəyə açır.</li>
+    <li>Xananın ünvanı sütun hərfi + sətir rəqəmidir: <code>B2</code>. Aralıq (slaydlarda «ərazi»): <code>A2:A100</code>. Bütöv sütun: <code>G:G</code>.</li>
+    <li>Başqa vərəqdəki sütun: <code>Raw!G:G</code>. Vərəqin adında boşluq varsa tək dırnaq lazımdır: <code>'Raw Data'!G:G</code>. Düstur yazarkən həmin vərəqə keçib sütunu siçanla seçsən, Excel ünvanı özü yazır.</li>
+    <li>Mətn həmişə qoşa dırnaqda yazılır: <code>"Bakı"</code>. Rəqəm dırnaqsız: <code>1000</code>.</li>
+    <li>Düsturu aşağı yaymaq üçün xananın sağ-aşağı küncündəki kiçik kvadrata iki dəfə kliklə. Yanındakı sütun dolu olduğu yerə qədər özü dolacaq.</li>
+    <li>Funksiyanın arqumentlərini unutmusansa, düstur sətrinin solundakı <i>fx</i> düyməsini bas: hər arqument ayrıca xanada soruşulur.</li>
+  </ul>
+  <p class="trap"><b>Vergül, yoxsa nöqtəli vergül?</b> Slaydlarda arqumentlər vergüllə ayrılır. Sənin Task 1 faylında rəqəmlər 1.358.215,74 kimi yazılıb. Belə region ayarında düsturda vergül yox, nöqtəli vergül işlənir. Excel vergülü qəbul etmirsə, yuxarıdakı «Ayırıcı» düyməsi ilə bu səhifədəki bütün düsturları <code>;</code> variantına çevir.</p>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Operator</th><th>Mənası</th><th>Nümunə</th></tr></thead>
+    <tbody>
+      <tr><td><code>+ - * /</code></td><td>toplama, çıxma, vurma, bölmə</td><td><code class="fx">=G2*F2</code></td></tr>
+      <tr><td><code>^</code></td><td>qüvvət; kök üçün <code>^0.5</code> və ya <code>SQRT</code></td><td><code class="fx">=9^0.5</code> → 3</td></tr>
+      <tr><td><code>= &lt;&gt;</code></td><td>bərabərdir, bərabər deyil</td><td><code class="fx">=B2&lt;&gt;"Gənc"</code> → TRUE / FALSE</td></tr>
+      <tr><td><code>&gt; &gt;= &lt; &lt;=</code></td><td>böyük, böyük-bərabər, kiçik, kiçik-bərabər</td><td><code class="fx">=D2&gt;=1000</code></td></tr>
+      <tr><td><code>&amp;</code></td><td>mətnləri birləşdirir</td><td><code class="fx">=B2&amp;" - "&amp;C2</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="funksiyalar">
+  <h2>Funksiyalar: dərsdə keçilən hər şey</h2>
+  <p class="prose">Nümunələr Telecom faylının Raw vərəqi üzərindədir, nəticələr real rəqəmlərdir. Sütunlar: A Mushteri_ID, B Faktiki_Tariff, C Region, D Danishiq_Deq, E Internet_MB, F SMS_eded, G Faktiki_Gelir.</p>
+
+  <div class="sub">
+    <h3>Say, cəm, orta</h3>
+    <div class="fns">
+      <article class="fn">
+        <h4>SUM <span class="tag">Gün 1</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=SUM(G2:G10000)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Aralıqdakı ədədləri toplayır. Nəticə: <b>503,964.47</b>. Cədvəlin Toplam sətri və sütunu həmişə SUM ilə yazılır.</p>
+      </article>
+      <article class="fn">
+        <h4>COUNT və COUNTA <span class="tag">Gün 1</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNT(G:G)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">COUNT yalnız rəqəm olan xanaları sayır: <b>9,999</b>. <code class="fx">=COUNTA(G:G)</code> bütün dolu xanaları sayır, başlıq da daxil: <b>10,000</b>.</p>
+      </article>
+      <article class="fn">
+        <h4>AVERAGE <span class="tag">Gün 1</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=AVERAGE(G:G)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Ədədi orta. Nəticə: <b>50.40</b> AZN.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Şərtlə say, cəm, orta</h3>
+    <div class="fns">
+      <article class="fn">
+        <h4>COUNTIFS <span class="tag">Gün 3</span> <span class="tag">imtahanın əsası</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!B:B,"Ailəvi",Raw!C:C,"Bakı")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (axtarış aralığı 1, kriteriya 1, axtarış aralığı 2, kriteriya 2, …). Bütün şərtləri eyni anda ödəyən sətirləri sayır. Nəticə: <b>494</b>.</p>
+        <p class="eg">Müqayisə kriteriyası dırnaqda yazılır: <code class="fx">=COUNTIFS(Raw!D:D,"&gt;=1000")</code> → <b>6,680</b>. Xanaya istinadla: <code class="fx">=COUNTIFS(Raw!D:D,"&gt;="&amp;K1)</code>.</p>
+      </article>
+      <article class="fn">
+        <h4>SUMIFS <span class="tag">Gün 3</span> <span class="tag">imtahanın əsası</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!G:G,Raw!B:B,"Gənc",Raw!C:C,"Lənkəran")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (<b>cəmlənən aralıq</b>, axtarış aralığı 1, kriteriya 1, …). Şərtləri ödəyən sətirlərdə G sütununu toplayır. Nəticə: <b>28,352.25</b>.</p>
+        <p class="trap">Cəmlənən sütun birinci yazılır. COUNTIFS-də belə arqument yoxdur. İkisini qarışdırmaq ən çox edilən səhvdir.</p>
+      </article>
+      <article class="fn">
+        <h4>AVERAGEIFS <span class="tag">Gün 3</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=AVERAGEIFS(Raw!G:G,Raw!B:B,"Ailəvi")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">SUMIFS ilə eyni quruluş, cəm əvəzinə orta qaytarır. Nəticə: <b>50.04</b>.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Şərt</h3>
+    <div class="fns">
+      <article class="fn">
+        <h4>IF <span class="tag">Gün 2</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(G2&gt;20,"20-dən çox","20 və az")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (şərt, şərt ödənəndə dəyər, ödənməyəndə dəyər). Bir IF yalnız bir şərt qəbul edir. Çox şərt üçün içinə AND və ya OR qoyulur.</p>
+      </article>
+      <article class="fn">
+        <h4>AND <span class="tag">Gün 4</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=AND(D2&gt;=1000,F2&gt;0)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">TRUE qaytarması üçün <b>bütün</b> şərtlər ödənməlidir. Tapşırıqda «və», «həm … həm də», «minimum … və …» sözləri AND deməkdir.</p>
+      </article>
+      <article class="fn">
+        <h4>OR <span class="tag">Gün 4</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=OR(C2="Bakı",C2="Sumqayıt")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">TRUE qaytarması üçün <b>ən azı bir</b> şərt bəs edir. Tapşırıqda «və ya» sözü OR deməkdir.</p>
+      </article>
+      <article class="fn">
+        <h4>IF + AND / OR <span class="tag">Gün 4</span> <span class="tag">imtahanın əsası</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(AND(D2&gt;=1000,E2&gt;=1024,E2&lt;=5120,F2&gt;0),"Yararlı","Yararsız")</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Telecom Tapşırıq 3-ün düsturu. «Arasında» iki şərtdir: <code>&gt;=</code> alt sərhəd və <code>&lt;=</code> üst sərhəd.</p>
+        <p class="eg">Üç və daha çox nəticə lazımdırsa, IF-in içinə IF yazılır: <code class="fx">=IF(G2&gt;=70,"Yüksək",IF(G2&gt;=30,"Orta","Aşağı"))</code>.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Mətn</h3>
+    <p class="prose muted">Nümunə mətn: A2 = <code>Abunechi_8229</code>.</p>
+    <div class="fns">
+      <article class="fn">
+        <h4>LEFT, RIGHT, MID <span class="tag">Gün 1</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=LEFT(A2,8)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Soldan 8 simvol: <b>Abunechi</b>. <code class="fx">=RIGHT(A2,4)</code> sağdan 4 simvol: <b>8229</b>. <code class="fx">=MID(A2,10,4)</code> 10-cu simvoldan başlayıb 4 simvol: <b>8229</b>.</p>
+        <p class="trap">Nəticə mətndir, rəqəm deyil. Rəqəm kimi işlətmək üçün 1-ə vur: <code class="fx">=RIGHT(A2,4)*1</code>.</p>
+      </article>
+      <article class="fn">
+        <h4>CONCAT və &amp; <span class="tag">Gün 2</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=B2&amp;" - "&amp;C2</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Nəticə: <b>Ailəvi - Lənkəran</b>. Eyni iş funksiya ilə: <code class="fx">=CONCAT(B2," - ",C2)</code>. Köhnə Excel-də adı CONCATENATE-dir.</p>
+      </article>
+      <article class="fn">
+        <h4>SEARCH <span class="tag">Gün 5</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=SEARCH("_",A2)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (axtarılan, mətn, başlanğıc mövqe). Axtarılanın mətndə neçənci simvoldan başladığını qaytarır: <b>9</b>. Tapmasa <code>#VALUE!</code> verir.</p>
+        <p class="eg">MID ilə birgə: <code class="fx">=MID(A2,SEARCH("_",A2)+1,10)</code> alt xətdən sonrakı hissəni kəsir: <b>8229</b>. ID uzunluğu dəyişsə də işləyir.</p>
+        <p class="eg">«Mətnin içində bu söz varmı?» sualı: <code class="fx">=IF(ISNUMBER(SEARCH("Class",F2)),"Var","Yox")</code>.</p>
+      </article>
+      <article class="fn">
+        <h4>Text to Columns <span class="tag">Gün 2</span> <span class="tag">alət</span></h4>
+        <p class="eg">«Xanım Sevinc Muradova» kimi mətni üç sütuna bölür. Sütunu seç → <b>Data → Text to Columns → Delimited → Next → Space → Finish</b>. Sağda boş sütunlar olmalıdır, yoxsa üstünə yazır.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Tarix və yoxlama</h3>
+    <div class="fns">
+      <article class="fn">
+        <h4>TODAY və DATE <span class="tag">Gün 5</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=DATE(2021,10,15)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (il, ay, gün). Üç rəqəmdən tarix düzəldir. <code class="fx">=TODAY()</code> bugünkü tarixi verir. İki tarixin fərqi gün sayıdır: <code class="fx">=C2-B2</code>.</p>
+        <p class="eg">Tarix Excel-də rəqəmdir: 44484 = 15.10.2021. Xanada rəqəm görünürsə, <kbd>Ctrl</kbd>+<kbd>1</kbd> → Number → Date seç. Custom formatda <code>d</code> gün, <code>m</code> ay, <code>y</code> ildir: <code>dd.mm.yyyy</code>.</p>
+        <p class="eg">Mətn kimi yazılmış «2015-3-27» tarixini əsl tarixə çevirmək (Gün 5 tapşırığı):</p>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=DATE(LEFT(F2,4),MID(F2,6,SEARCH("-",F2,6)-6),MID(F2,SEARCH("-",F2,6)+1,2))</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg muted">LEFT ili götürür. SEARCH ikinci tirenin yerini tapır. Birinci MID iki tire arasındakı ayı, ikinci MID tiredən sonrakı günü kəsir.</p>
+      </article>
+      <article class="fn">
+        <h4>YEAR və MONTH <span class="tag">Gün 7</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=YEAR(B2)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Tarixdən ili çıxarır. <code class="fx">=MONTH(B2)</code> ayın nömrəsini verir. Task 1-in Raw Data vərəqindəki «Sifariş Tarixi (İl)» və «(Ay)» sütunları belə alınıb. İl üzrə cədvəl qurmaq üçün əvvəl bu sütunu yaradırsan, sonra onu SUMIFS-də kriteriya kimi işlədirsən.</p>
+      </article>
+      <article class="fn">
+        <h4>ISNUMBER, ISERROR, ISBLANK <span class="tag">Gün 5</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(ISERROR(A2/B2),0,A2/B2)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Üçü də TRUE / FALSE qaytarır. ISERROR xəta varmı, ISNUMBER rəqəmdirmi, ISBLANK boşdurmu. Adətən IF-in şərti kimi işlənir. Nümunə sıfıra bölmə xətası əvəzinə 0 yazır.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Axtarış</h3>
+    <p class="prose muted">Vəziyyət: kiçik cədvəldə Sifariş ID var, böyük cədvəldən (Raw Data) həmin sifarişin Segmentini gətirmək lazımdır.</p>
+    <div class="fns">
+      <article class="fn">
+        <h4>VLOOKUP <span class="tag">Gün 6</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=VLOOKUP(A2,'Raw Data'!A:G,7,FALSE)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (axtarılan dəyər, cədvəl, neçənci sütun, FALSE). A2-ni cədvəlin <b>ilk</b> sütununda axtarır, tapdığı sətrin 7-ci sütunundakı dəyəri qaytarır.</p>
+        <p class="trap">Axtarılan dəyər cədvəl aralığının ən sol sütununda olmalıdır. Sonuncu arqument həmişə FALSE (və ya 0) yaz, yoxsa təxmini uyğunluq axtarır. Tapmasa <code>#N/A</code> verir.</p>
+      </article>
+      <article class="fn">
+        <h4>HLOOKUP <span class="tag">Gün 6</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=HLOOKUP(A2,$B$1:$K$2,2,FALSE)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">VLOOKUP-un üfüqi variantı: dəyəri cədvəlin ilk <b>sətrində</b> axtarır, 2-ci sətirdəki dəyəri qaytarır. Başlıqlar sətir boyunca düzüləndə işlənir.</p>
+      </article>
+      <article class="fn">
+        <h4>XLOOKUP <span class="tag">Gün 6</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=XLOOKUP(A2,'Raw Data'!A:A,'Raw Data'!G:G)</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Sintaksis: (axtarılan dəyər, axtarış sütunu, nəticə sütunu). Sütun saymaq lazım deyil, nəticə sütunu solda da ola bilər. Yalnız yeni Excel-də (2021, Microsoft 365) var.</p>
+      </article>
+      <article class="fn">
+        <h4>MATCH və INDEX <span class="tag">Gün 6</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=INDEX('Raw Data'!G:G,MATCH(A2,'Raw Data'!A:A,0))</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg"><code class="fx">=MATCH(A2,'Raw Data'!A:A,0)</code> dəyərin aralıqda neçənci yerdə olduğunu qaytarır (0 = dəqiq uyğunluq). <code class="fx">=INDEX('Raw Data'!G:G,5)</code> aralığın 5-ci xanasını qaytarır. Birlikdə: MATCH sıranı tapır, INDEX həmin sıradakı dəyəri gətirir. XLOOKUP olmayan Excel-də onun əvəzidir.</p>
+      </article>
+      <article class="fn">
+        <h4>Çox şərtli axtarış: array düsturu <span class="tag">Gün 6</span></h4>
+        <div class="fbar"><span class="ico">fx</span><code class="fx">=INDEX('Raw Data'!I:I,MATCH(A30&amp;B30&amp;C30,'Raw Data'!J:J&amp;'Raw Data'!K:K&amp;'Raw Data'!B:B,0))</code><button class="copy" type="button">Kopyala</button></div>
+        <p class="eg">Şəhər, Region və Tarix üçü birdən uyğun gələn sətri tapır: axtarılan dəyərlər də, sütunlar da <code>&amp;</code> ilə birləşdirilir. Köhnə Excel-də <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> ilə təsdiqlənir. Sadə yol: Raw-da köməkçi sütun yarat (<code class="fx">=J2&amp;K2</code>), sonra adi MATCH işlət.</p>
+      </article>
+    </div>
+  </div>
+
+  <p class="note"><b>Qadağa haqqında.</b> Tapşırıq şərti: «Tədris prosesində keçilməyən funksional və funksiyalardan istifadə qadağandır». Gün 7–8-də PivotTable, Excel Table, Slicer və Timeline keçilib, deməli bunlar icazəlidir. Slaydlarda görünməyənlər: SUMIF və COUNTIF (S-siz), IFERROR, IFNA, IFS, LEN, TRIM. Bunların bir qismi «Gün 7 dərs materialı» mətnində var. Müəllim dərsdə göstərməyibsə, slayddakı funksiyalarla işlə.</p>
+</section>
+
+<section id="dollar">
+  <h2>$ işarəsi: cədvəli bir düsturla doldurmaq</h2>
+  <p class="prose">Düsturu başqa xanaya dartanda Excel içindəki ünvanları da sürüşdürür. <code>$</code> qoyduğun hissə sürüşmür. Ünvanın üstündə <kbd>F4</kbd> basanda dörd variant növbə ilə dəyişir.</p>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Yazılış</th><th>Dartanda nə olur</th><th>Harada işlənir</th></tr></thead>
+    <tbody>
+      <tr><td><code>A19</code></td><td>sütun da, sətir də sürüşür</td><td>adi hesablamalar</td></tr>
+      <tr><td><code>$A19</code></td><td>sütun sabit, sətir sürüşür</td><td>cədvəlin sol başlığı (tarif adları)</td></tr>
+      <tr><td><code>B$18</code></td><td>sətir sabit, sütun sürüşür</td><td>cədvəlin üst başlığı (region adları)</td></tr>
+      <tr><td><code>$B:$B</code>, <code>$A$1</code></td><td>heç nə sürüşmür</td><td>Raw vərəqindəki sütunlar, sabit parametr</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="prose">Gün 3 slaydındakı hadisə: $-sız düstur birinci xanada 11,752 verir, sağa dartanda 0 çıxır. Çünki <code>J:J</code> sütunu <code>K:K</code>-ya, <code>F:F</code> isə <code>G:G</code>-yə sürüşüb və düstur artıq başqa sütunlara baxır.</p>
+  <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!$B:$B,$A19,Raw!$C:$C,B$18)</code><button class="copy" type="button">Kopyala</button></div>
+  <p class="prose">Bu düsturu cədvəlin ilk xanasına bir dəfə yazırsan, sağa və aşağı dartırsan. Hər xanada nə dəyişdiyinə bax:</p>
+  <div class="tblwrap">
+  <table class="sheet">
+    <thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+    <tbody>
+      <tr><th>18</th><td class="lbl">Tarif / Region</td><td class="lbl">Bakı</td><td class="lbl">Gəncə</td></tr>
+      <tr><th>19</th><td class="lbl">Ailəvi</td><td>…,$A19,…,B$18)</td><td>…,$A19,…,C$18)</td></tr>
+      <tr><th>20</th><td class="lbl">Gənc</td><td>…,$A20,…,B$18)</td><td>…,$A20,…,C$18)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note"><b>Yadda saxla:</b> sol başlığa gedən ünvanda $ hərfin qabağında (<code>$A19</code>), üst başlığa gedən ünvanda $ rəqəmin qabağında (<code>B$18</code>), Raw sütunlarında hər iki tərəfdə (<code>$B:$B</code>).</p>
+</section>
+
+<section id="aletler">
+  <h2>Alətlər: düstursuz işlər</h2>
+
+  <div class="sub">
+    <h3>Klaviatura</h3>
+    <div class="tblwrap">
+    <table class="plain">
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>↓</kbd></td><td>Dolu sahənin son xanasına tullanır. 10,000 sətri sürüşdürmək lazım deyil.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↓</kbd></td><td>Cari xanadan sona qədər seçir.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Seçilmiş bütün xanalara eyni düsturu yazır.</td></tr>
+        <tr><td><kbd>F4</kbd></td><td>Düsturda ünvana $ əlavə edir.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Filteri açır və bağlayır.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>Format Cells pəncərəsi: rəqəm, tarix, faiz formatı.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Son əməliyyatı geri qaytarır.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Filter ilə düsturu yoxlamaq</h3>
+    <ol class="steps">
+      <li><span>Raw vərəqində başlıq sətrinə kliklə → <b>Data → Filter</b>. Hər başlıqda ox düyməsi yaranır.</span></li>
+      <li><span>Faktiki_Tariff sütununda yalnız «Ailəvi», Region sütununda yalnız «Bakı» seç.</span></li>
+      <li><span>Ekranın sol-aşağısına bax: <b>494 of 9999 records found</b>. Bu, COUNTIFS nəticəsi ilə eyni olmalıdır.</span></li>
+      <li><span>G sütununu seç: sağ-aşağıda <b>Sum: 24,829.66</b> görünür. Bu, SUMIFS nəticəsidir.</span></li>
+      <li><span>Yoxlamadan sonra filteri təmizlə: <b>Data → Clear</b>.</span></li>
+    </ol>
+    <p class="prose muted">Task 1-dəki «filter funksionalı və riyazi düsturlardan istifadə edərək doldurun» şərti məhz budur: düsturla hesabla, filterlə bir-iki xananı yoxla.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Cədvəl başlıqlarını qurmaq: Remove Duplicates + Transpose</h3>
+    <ol class="steps">
+      <li><span>Raw-da Faktiki_Tariff sütununu kopyala, Summary-də boş yerə yapışdır.</span></li>
+      <li><span>Yapışdırdığın sütunu seç → <b>Data → Remove Duplicates</b>. Xəbərdarlıq çıxsa «Continue with the current selection» seç. 4 unikal tarif qalır, bu sol başlıqdır.</span></li>
+      <li><span>Eyni üsulla Region sütunundan 5 unikal region al.</span></li>
+      <li><span>Regionları kopyala → hədəf xanaya sağ klik → <b>Paste Special → Transpose</b>. Şaquli siyahı üfüqi sətrə çevrilir, bu üst başlıqdır.</span></li>
+    </ol>
+    <p class="trap">Başlıqları əllə yazsan, hərf səhvi (Sumqayit / Sumqayıt, artıq boşluq) COUNTIFS-i 0-a çevirir. Kopyalamaq təhlükəsizdir.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Şərti formatlaşdırma: Color Scale</h3>
+    <ol class="steps">
+      <li><span>Cədvəlin yalnız iç xanalarını seç. Toplam sətri və sütunu seçimə <b>daxil etmə</b>.</span></li>
+      <li><span><b>Home → Conditional Formatting → Color Scales</b> → ilk variant (Green - Yellow - Red).</span></li>
+      <li><span>Səhv etdinsə: <b>Conditional Formatting → Clear Rules → Clear Rules from Selected Cells</b>.</span></li>
+    </ol>
+    <p class="prose muted">Toplam daxil olsa, ən böyük rəqəm həmişə toplam olar və qalan bütün xanalar eyni rəngə boyanar. Tapşırıqdakı «Toplamlar istisna olmaqla» qeydi buna görədir. Eyni menyuda başqa qaydalar da var: Highlight Cells Rules (Greater Than, Between), Top/Bottom Rules (Top 10%), Data Bars, Icon Sets, New Rule.</p>
+  </div>
+</section>
+
+<section id="chartlar">
+  <h2>Chartlar</h2>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Chart</th><th>Nə vaxt</th><th>Necə</th></tr></thead>
+    <tbody>
+      <tr><td>Bar (Column)</td><td>Kateqoriyaları müqayisə etmək</td><td>Cədvəli toplamsız seç → Insert → Clustered Column</td></tr>
+      <tr><td>Line</td><td>Zamana görə dəyişmə (illər, aylar)</td><td>Cədvəli toplamsız seç → Insert → Line</td></tr>
+      <tr><td>Pie</td><td>Bir bütövün payları, cəmi 100%</td><td>Yalnız bir sətir və ya bir sütun seç → Insert → Pie</td></tr>
+      <tr><td>Scatter</td><td>İki rəqəm arasında əlaqə</td><td>İki rəqəm sütunu seç → Insert → Scatter</td></tr>
+      <tr><td>Histogram</td><td>Bir rəqəm sütununun paylanması</td><td>Sütunu seç → Insert → Insert Statistic Chart → Histogram</td></tr>
+      <tr><td>Box-Whisker</td><td>Paylanmanı qruplar üzrə müqayisə</td><td>Kateqoriya + rəqəm sütunu → Insert Statistic Chart → Box and Whisker</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><b>Toplamsız seç.</b> Hər iki tapşırıqda «Toplam dəyərlər olmadan» yazılıb. Toplam chartda qalsa, digər sütunlar onun yanında cırtdan görünür.</li>
+    <li><b>Başlıq və etiket.</b> Charta kliklə → sağ üstdəki <b>+</b> → Chart Title, Data Labels, Legend. Başlığı mənalı yaz: «Chart Title» qalmasın.</li>
+    <li><b>Switch Row/Column.</b> Chart Design → Switch Row/Column. Sütunları illər üzrə və ya kateqoriyalar üzrə qruplaşdırır. Gün 4-də Fraud chartının iki variantı belə alınıb.</li>
+    <li><b>Pie üçün faiz.</b> Data Labels → More Options → Percentage. Bütün dilimlərdə etiket olsun.</li>
+  </ul>
+
+  <div class="sub">
+    <h3>Histogram: sütunların enini təyin etmək</h3>
+    <p class="prose">Histogram rəqəmləri aralıqlara (bin) bölür və hər aralıqda neçə dəyər olduğunu göstərir. Excel aralıqları özü seçir, adətən çox xırda. Üfüqi oxa sağ klik → <b>Format Axis → Axis Options → Bins</b>:</p>
+    <ul>
+      <li><b>Bin width</b>: hər aralığın eni. Gəlir 1–100 arasındadırsa 10 yaz.</li>
+      <li><b>Overflow bin</b>: bu rəqəmdən böyük hər şeyi bir sütuna yığır. Slaydda 1000 yazılıb.</li>
+      <li><b>Underflow bin</b>: bu rəqəmdən kiçik hər şeyi bir sütuna yığır.</li>
+    </ul>
+  </div>
+
+  <div class="sub">
+    <h3>Box-Whisker-i oxumaq</h3>
+    <p class="prose">Gün 4 slaydındakı 12 ədəd, sıralanmış halda: 1, 1, 2, 4, 5, 7, 10, 14, 15, 18, 22, 60.</p>
+    <div class="tblwrap">
+    <table class="plain">
+      <tbody>
+        <tr><td>Min, Maks</td><td>1 və 60. Bığların (whisker) ucları. Çox uzaq dəyərlər ayrıca nöqtə kimi çəkilir (outlier).</td></tr>
+        <tr><td>1-ci kvartil (Q1)</td><td>3.5. Dəyərlərin 25%-i bundan kiçikdir. Qutunun aşağı kənarı.</td></tr>
+        <tr><td>Median (Q2)</td><td>8.5. Tam orta: yarısı kiçik, yarısı böyük. Qutunun içindəki xətt.</td></tr>
+        <tr><td>3-cü kvartil (Q3)</td><td>15.75. Dəyərlərin 75%-i bundan kiçikdir. Qutunun yuxarı kənarı.</td></tr>
+        <tr><td>Orta (Mean)</td><td>13.25. Chartda × işarəsi. Mediandan böyükdür, çünki 60 ortanı yuxarı çəkir.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="prose">Şərhdə belə de: qutu abunəçilərin orta 50%-ni göstərir; median tipik dəyərdir; qutular eyni hündürlükdədirsə qruplar arasında fərq yoxdur.</p>
+    <p class="trap">Google Sheets-də Histogram var, Box-Whisker isə yoxdur. İmtahanı Sheets-də verəcəksənsə, bunu müəllimdən əvvəlcədən soruş.</p>
+  </div>
+</section>
+
+<section id="serh">
+  <h2>Şərh: data analitik kimi yazmaq</h2>
+  <p class="prose">Müəllim şərhə baxanda bir şey axtarır: cədvəli oxumusan, yoxsa ondan nəticə çıxarmısan. Cədvəldə onsuz da görünən rəqəmləri sadalamaq şərh deyil. Şərh cədvəldə birbaşa yazılmayan bir şeyi deyir: pay, fərq, nisbət, səbəb, tövsiyə.</p>
+
+  <div class="sub">
+    <h3>Beş cümləlik qəlib</h3>
+    <div class="tblwrap">
+    <table class="plain">
+      <thead><tr><th>Cümlə</th><th>Sual</th><th>Hazır başlanğıc</th></tr></thead>
+      <tbody>
+        <tr><td>1. Ümumi</td><td>Söhbət nə qədər şeydən gedir?</td><td>«Ümumi gəlir … AZN-dir.»</td></tr>
+        <tr><td>2. Lider və sonuncu</td><td>Kim öndədir, kim geridə?</td><td>«Ən böyük pay …-dədir: … (…%). Ən zəif göstərici …-dədir (…%).»</td></tr>
+        <tr><td>3. Müşahidə</td><td>Cədvəldə birbaşa görünməyən nədir?</td><td>«… sifarişlərin …%-ni, gəlirin isə …%-ni verir.» «…, …-dən … dəfə çoxdur.»</td></tr>
+        <tr><td>4. Səbəb</td><td>Niyə belə ola bilər?</td><td>«Bu, ehtimal ki, … ilə bağlıdır.»</td></tr>
+        <tr><td>5. Tövsiyə</td><td>Rəhbər nə etməlidir?</td><td>«Tövsiyə: …»</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="prose">Hər şərhdə beşi də olmaya bilər, amma 1, 2 və 3 həmişə olsun. Son tapşırıqlarda 5-ci mütləqdir.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Zəif və güclü şərh</h3>
+    <p class="sample"><b>Zəif.</b> Uğurlu tarifində 2,558, Gənc tarifində 2,553, Ailəvi tarifində 2,450, Sərbəst tarifində 2,438 abunəçi var. Bakıda 2,052 abunəçi var.</p>
+    <p class="prose muted">Cədvəli sözlə təkrarlayır. Faiz yoxdur, müqayisə yoxdur, nəticə yoxdur.</p>
+    <p class="sample"><b>Güclü.</b> Bazadakı 9,999 abunəçi dörd tarif arasında demək olar bərabər bölünüb: ən böyük tarif (Uğurlu, 25.6%) ilə ən kiçik (Sərbəst, 24.4%) arasında fərq cəmi 1.2 faiz bəndidir. Regionlarda da vəziyyət eynidir: Bakı 20.5%, Xırdalan 19.3%. Yəni yeni tarifin uğuru konkret tarif və ya regiondan asılı olmayacaq, təklif bütün bazaya eyni şəkildə çıxarıla bilər.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Dörd sürətli hesab</h3>
+    <div class="tblwrap">
+    <table class="plain">
+      <thead><tr><th>Nə</th><th>Düstur</th><th>Cümlədə</th></tr></thead>
+      <tbody>
+        <tr><td>Pay</td><td><code class="fx">=B5/$G$9</code></td><td>«gəlirin 70.4%-i»</td></tr>
+        <tr><td>Artım</td><td><code class="fx">=(C5-B5)/B5</code></td><td>«2022-dən 2024-ə +96.3%»</td></tr>
+        <tr><td>Neçə dəfə</td><td><code class="fx">=B5/B8</code></td><td>«yanvardan 2.3 dəfə çox»</td></tr>
+        <tr><td>Orta</td><td><code class="fx">=C5/B5</code></td><td>«bir sifarişə 713.78 AZN»</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="prose">Bunları cədvəlin yanındakı boş xanalarda hesabla, şərhə köçür. Payda məxrəci <code>$</code> ilə sabitlə, aşağı dart: bütün sətirlərin payı bir saniyəyə çıxır. Pivot qurmusansa Show Values As → % of Grand Total eyni işi görür.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Qaydalar</h3>
+    <ul>
+      <li>Hər iddianın yanında rəqəm və vahid olsun: AZN, %, sifariş, gün.</li>
+      <li>Mütləq rəqəmlə nisbi rəqəmi birlikdə ver: «2,612 sifariş (43.5%)».</li>
+      <li>«Çox», «az», «xeyli» yazma. «18% çox», «2.3 dəfə», «cəmi 2.9%» yaz.</li>
+      <li>Səbəbi qəti demə, data sübut etmirsə «ehtimal ki» işlət. Rəqəmi isə qəti de.</li>
+      <li>Tövsiyə konkret olsun: kim, nəyi, harada. «Satışı artırmaq lazımdır» tövsiyə deyil.</li>
+      <li>3–5 cümlə. Bir şərhə 3 dəqiqə: 1 dəqiqə hesab, 2 dəqiqə yazı.</li>
+      <li>Fərq yoxdursa, bunu da yaz. «Tariflər arasında fərq yoxdur» da analitik nəticədir.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="telecom">
+  <h2>Telecom tapşırığı: tam həll</h2>
+  <p class="prose">Ssenari: telekom şirkəti 20 AZN-lik yeni «Code» tarifi yaradır. Raw vərəqində tarifə maraq göstərən 9,999 abunəçi var. Pilota yararlı abunəçi üç şərti ödəməlidir: danışıq minimum 1000 dəqiqə, internet 1024–5120 MB arasında, SMS sıfırdan çox.</p>
+  <p class="prose">Əvvəl hər tapşırığı özün et, sonra cavabla tutuşdur. Düsturlardakı sətir nömrələri (19, 18) nümunədir: cədvəlini harada qurmusansa, öz sətirlərini yaz. Bütün düsturların işlək halı <b>Telecom_Hell.xlsx</b> faylındadır.</p>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 1</span> Tarif × Region üzrə abunəçi sayı</h3>
+    <ol class="steps">
+      <li><span>Başlıqları qur: A sütununda 4 tarif, üst sətirdə 5 region, sonda «Toplam».</span></li>
+      <li><span>İlk iç xanaya düsturu yaz, sağa və aşağı dart.</span></li>
+      <li><span>Toplam: <code class="fx">=SUM(B19:F19)</code> sətir üçün, <code class="fx">=SUM(B19:B22)</code> sütun üçün.</span></li>
+      <li><span>İç xanaları (20 xana) seç → Color Scale.</span></li>
+    </ol>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!$B:$B,$A19,Raw!$C:$C,B$18)</code><button class="copy" type="button">Kopyala</button></div>
+    <div class="tblwrap"><table class="ans"><thead><tr><th>Faktiki Tarif / Region</th><th>Bakı</th><th>Gəncə</th><th>Lənkəran</th><th>Sumqayıt</th><th>Xırdalan</th><th>Toplam</th></tr></thead><tbody><tr><th>Ailəvi</th><td class="cs3">494</td><td class="cs4">505</td><td class="cs3">489</td><td class="cs2">468</td><td class="cs3">494</td><td class="tot">2,450</td></tr><tr><th>Gənc</th><td class="cs4">512</td><td class="cs4">512</td><td class="cs5">534</td><td class="cs4">510</td><td class="cs3">485</td><td class="tot">2,553</td></tr><tr><th>Sərbəst</th><td class="cs5">520</td><td class="cs1">449</td><td class="cs3">490</td><td class="cs3">497</td><td class="cs2">482</td><td class="tot">2,438</td></tr><tr><th>Uğurlu</th><td class="cs5">526</td><td class="cs5">521</td><td class="cs5">521</td><td class="cs5">519</td><td class="cs2">471</td><td class="tot">2,558</td></tr><tr class="totrow"><th>Toplam</th><td class="tot">2,052</td><td class="tot">1,987</td><td class="tot">2,034</td><td class="tot">1,994</td><td class="tot">1,932</td><td class="tot">9,999</td></tr></tbody></table></div>
+    <p class="sample"><b>Nümunə şərh.</b> Bazada 9,999 abunəçi var. Tariflər üzrə paylanma demək olar bərabərdir: Uğurlu 2,558 (25.6%), Gənc 2,553 (25.5%), Ailəvi 2,450 (24.5%), Sərbəst 2,438 (24.4%). Regionlarda ən çox abunəçi Bakıdadır (2,052; 20.5%), ən az Xırdalanda (1,932; 19.3%). Ən böyük kəsişmə Gənc + Lənkəran (534), ən kiçik Sərbəst + Gəncə (449).</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 2</span> Tarif × Region üzrə ümumi faktiki gəlir</h3>
+    <p class="prose">Eyni cədvəl, COUNTIFS əvəzinə SUMIFS. Əvvəlinə cəmlənən sütun (G) əlavə olunur. Rəqəmləri 2 onluq yerlə formatla.</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!$G:$G,Raw!$B:$B,$A19,Raw!$C:$C,B$18)</code><button class="copy" type="button">Kopyala</button></div>
+    <div class="tblwrap"><table class="ans"><thead><tr><th>Faktiki Tarif / Region</th><th>Bakı</th><th>Gəncə</th><th>Lənkəran</th><th>Sumqayıt</th><th>Xırdalan</th><th>Toplam</th></tr></thead><tbody><tr><th>Ailəvi</th><td class="cs2">24,829.66</td><td class="cs3">25,262.26</td><td class="cs1">24,006.87</td><td class="cs1">23,123.62</td><td class="cs3">25,383.78</td><td class="tot">122,606.19</td></tr><tr><th>Gənc</th><td class="cs3">25,603.84</td><td class="cs3">25,355.05</td><td class="cs5">28,352.25</td><td class="cs3">25,335.45</td><td class="cs3">25,452.64</td><td class="tot">130,099.23</td></tr><tr><th>Sərbəst</th><td class="cs3">26,101.16</td><td class="cs1">23,786.50</td><td class="cs2">24,275.42</td><td class="cs2">24,361.47</td><td class="cs2">24,862.57</td><td class="tot">123,387.12</td></tr><tr><th>Uğurlu</th><td class="cs3">25,701.74</td><td class="cs4">26,423.66</td><td class="cs4">26,516.09</td><td class="cs2">25,008.46</td><td class="cs2">24,221.98</td><td class="tot">127,871.93</td></tr><tr class="totrow"><th>Toplam</th><td class="tot">102,236.40</td><td class="tot">100,827.47</td><td class="tot">103,150.63</td><td class="tot">97,829.00</td><td class="tot">99,920.97</td><td class="tot">503,964.47</td></tr></tbody></table></div>
+    <p class="sample"><b>Nümunə şərh.</b> Ümumi faktiki gəlir 503,964.47 AZN-dir, bir abunəçiyə orta hesabla 50.40 AZN. Ən çox gəlir Gənc tarifindədir (130,099.23; 25.8%), ən az Ailəvidə (122,606.19; 24.3%). Regionlarda Lənkəran birincidir (103,150.63), Sumqayıt sonuncu (97,829.00). Gəlirin paylanması abunəçi sayı ilə paraleldir: fərqi orta gəlir yox, abunəçi sayı yaradır.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 3</span> Yararlı abunəçiləri Raw!H sütununda təyin et</h3>
+    <p class="prose">Raw vərəqində H2 xanasına yaz, sonra xananın sağ-aşağı küncünə iki dəfə kliklə.</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(AND(D2&gt;=1000,E2&gt;=1024,E2&lt;=5120,F2&gt;0),"Yararlı","Yararsız")</code><button class="copy" type="button">Kopyala</button></div>
+    <ul>
+      <li><code>D2&gt;=1000</code>: «minimum 1000» bərabəri də daxil edir. Düz 1000 dəqiqə danışan abunəçi var; <code>&gt;</code> yazsan nəticə 2,594 yox, 2,593 çıxar.</li>
+      <li><code>E2&gt;=1024</code> və <code>E2&lt;=5120</code>: «arasında» iki ayrı şərtdir.</li>
+      <li><code>F2&gt;0</code>: SMS istifadəçisi.</li>
+    </ul>
+    <p class="prose"><b>Nəticə:</b> 2,594 yararlı, 7,405 yararsız. Yoxlama düsturu (H sütunundan asılı deyil):</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!D:D,"&gt;=1000",Raw!E:E,"&gt;=1024",Raw!E:E,"&lt;=5120",Raw!F:F,"&gt;0")</code><button class="copy" type="button">Kopyala</button></div>
+    <p class="prose muted">«Yararlı / Yararsız» əvəzinə 1 / 0 da yaza bilərsən. Onda növbəti tapşırıqlarda kriteriya <code>"Yararlı"</code> yox, <code>1</code> olur.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 4</span> Yararlı abunəçilərin tarif üzrə sayı</h3>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!$B:$B,$A61,Raw!$H:$H,"Yararlı")</code><button class="copy" type="button">Kopyala</button></div>
+    <div class="tblwrap"><table class="ans narrow"><thead><tr><th>Faktiki Tarif</th><th>Yararlı abunəçi sayı</th></tr></thead><tbody><tr><th>Ailəvi</th><td class="cs1">633</td></tr><tr><th>Gənc</th><td class="cs5">661</td></tr><tr><th>Sərbəst</th><td class="cs2">641</td></tr><tr><th>Uğurlu</th><td class="cs5">659</td></tr><tr class="totrow"><th>Toplam</th><td class="tot">2,594</td></tr></tbody></table></div>
+    <p class="sample"><b>Nümunə şərh.</b> Code tarifinə 2,594 abunəçi yararlıdır, bu bütün bazanın 25.9%-dir. Tariflər üzrə say çox yaxındır: Gənc 661, Uğurlu 659, Sərbəst 641, Ailəvi 633. Hər tarifdə abunəçilərin təxminən 26%-i şərtləri ödəyir, yəni Code tarifi hamısından bərabər pay götürəcək.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 5</span> Yararlı abunəçilərin tarif üzrə ümumi gəliri</h3>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!$G:$G,Raw!$B:$B,$A79,Raw!$H:$H,"Yararlı")</code><button class="copy" type="button">Kopyala</button></div>
+    <div class="tblwrap"><table class="ans narrow"><thead><tr><th>Faktiki Tarif</th><th>Yararlıların ümumi gəliri</th></tr></thead><tbody><tr><th>Ailəvi</th><td class="cs1">32,114.26</td></tr><tr><th>Gənc</th><td class="cs5">33,848.02</td></tr><tr><th>Sərbəst</th><td class="cs1">31,769.89</td></tr><tr><th>Uğurlu</th><td class="cs3">32,835.99</td></tr><tr class="totrow"><th>Toplam</th><td class="tot">130,568.16</td></tr></tbody></table></div>
+    <p class="sample"><b>Nümunə şərh.</b> Yararlı abunəçilər hazırda 130,568.16 AZN gəlir gətirir (ümumi gəlirin 25.9%-i). Ən böyük pay Gəncdədir (33,848.02), ən kiçik Sərbəstdə (31,769.89). Bir yararlı abunəçinin orta gəliri 50.33 AZN-dir, yəni Code tarifinin 20 AZN-lik qiymətindən 2.5 dəfə çoxdur.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 6</span> Tapşırıq 5-ə əsasən Bar chart</h3>
+    <ol class="steps">
+      <li><span>Tapşırıq 5 cədvəlində tarif adlarını və rəqəmləri seç, Toplam sətrini yox.</span></li>
+      <li><span><b>Insert → Insert Column or Bar Chart → Clustered Column</b>.</span></li>
+      <li><span>Başlığı dəyiş: «Yararlı abunəçilərin faktiki gəliri, tarif üzrə». <b>+</b> → Data Labels.</span></li>
+      <li><span>Chartı «Chart üçün yer» sahəsinə sürüşdür.</span></li>
+    </ol>
+    <p class="prose muted">Nəticədə dörd sütun demək olar eyni hündürlükdə olacaq (31.8–33.8 min). Bu düzgündür: ən böyük və ən kiçik sütun arasında fərq təxminən 6.5%-dir.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 7</span> Gəlir fərqini Raw!I sütununda yaz</h3>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(H2="Yararlı",20-G2,0)</code><button class="copy" type="button">Kopyala</button></div>
+    <p class="prose">Fərq = yeni gəlir (20 AZN) − indiki gəlir (G). Yararsız abunəçi tarifə keçmir, ona görə 0. Mənfi rəqəm: şirkət bu abunəçidən əvvəlkindən az qazanacaq.</p>
+    <p class="prose"><b>Nəticə:</b> I sütununun cəmi −78,688.16. 488 abunəçidə fərq müsbətdir (+4,540.69), 2,106 abunəçidə mənfi (−83,228.85).</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 8</span> Tarif × Region üzrə gəlir fərqinin cəmi</h3>
+    <p class="prose">Tapşırıq 2-nin düsturu, cəmlənən sütun G əvəzinə I.</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!$I:$I,Raw!$B:$B,$A124,Raw!$C:$C,B$123)</code><button class="copy" type="button">Kopyala</button></div>
+    <div class="tblwrap"><table class="ans"><thead><tr><th>Faktiki Tarif / Region</th><th>Bakı</th><th>Gəncə</th><th>Lənkəran</th><th>Sumqayıt</th><th>Xırdalan</th><th>Toplam</th></tr></thead><tbody><tr><th>Ailəvi</th><td class="cs2">−4,196.17</td><td class="cs4">−3,814.90</td><td class="cs4">−3,824.63</td><td class="cs5">−3,619.66</td><td class="cs3">−3,998.90</td><td class="tot">−19,454.26</td></tr><tr><th>Gənc</th><td class="cs4">−3,904.71</td><td class="cs4">−3,778.26</td><td class="cs1">−4,584.99</td><td class="cs2">−4,179.31</td><td class="cs2">−4,180.75</td><td class="tot">−20,628.02</td></tr><tr><th>Sərbəst</th><td class="cs5">−3,722.81</td><td class="cs4">−3,788.08</td><td class="cs4">−3,900.41</td><td class="cs5">−3,560.46</td><td class="cs3">−3,978.13</td><td class="tot">−18,949.89</td></tr><tr><th>Uğurlu</th><td class="cs3">−4,107.10</td><td class="cs1">−4,383.49</td><td class="cs4">−3,781.74</td><td class="cs4">−3,819.34</td><td class="cs5">−3,564.32</td><td class="tot">−19,655.99</td></tr><tr class="totrow"><th>Toplam</th><td class="tot">−15,930.79</td><td class="tot">−15,764.73</td><td class="tot">−16,091.77</td><td class="tot">−15,178.77</td><td class="tot">−15,722.10</td><td class="tot">−78,688.16</td></tr></tbody></table></div>
+    <p class="sample"><b>Nümunə şərh.</b> 20 AZN qiymətlə Code tarifi şirkətə 78,688.16 AZN gəlir itkisi gətirir. 20 kəsişmənin hamısı mənfidir. Ən böyük itki Gənc + Lənkəran (−4,584.99), ən kiçik Sərbəst + Sumqayıt (−3,560.46). Səbəb: yararlı abunəçilərin 81%-i (2,106 nəfər) hazırda 20 AZN-dən çox ödəyir. Tövsiyə: qiyməti yararlıların orta gəlirinə (təxminən 50 AZN) yaxınlaşdırmaq və ya pilotu 20 AZN-dən az ödəyən 488 abunəçi ilə məhdudlaşdırmaq.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 9</span> Faktiki gəlirin Histogram chartı</h3>
+    <ol class="steps">
+      <li><span>Raw-da G1 xanasına kliklə → <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↓</kbd> ilə bütün sütunu seç.</span></li>
+      <li><span><b>Insert → Insert Statistic Chart → Histogram</b>.</span></li>
+      <li><span>Üfüqi oxa sağ klik → Format Axis → Bins → <b>Bin width = 10</b>.</span></li>
+      <li><span>Chartı kəs (<kbd>Ctrl</kbd>+<kbd>X</kbd>), Summary vərəqinə yapışdır, başlıq yaz.</span></li>
+    </ol>
+    <figure>
+      <figcaption>Abunəçi sayı, 10 AZN-lik gəlir aralıqları üzrə <span>Sənin chartın təxminən belə görünməlidir. Excel aralıqları minimumdan (1) başlatdığı üçün etiketlər [1, 11], (11, 21] kimi olacaq və saylar bir qədər fərqlənəcək.</span></figcaption>
+      <div class="chart"><svg viewBox="0 0 680 268" role="img" aria-label="Faktiki gəlirin histogramı: hər 10 AZN-lik aralıqda təxminən 1,000 abunəçi"><line class="grid" x1="48" x2="668" y1="220.0" y2="220.0"/><text class="tick" x="40" y="224.0" text-anchor="end">0</text><line class="grid" x1="48" x2="668" y1="176.8" y2="176.8"/><text class="tick" x="40" y="180.8" text-anchor="end">250</text><line class="grid" x1="48" x2="668" y1="133.6" y2="133.6"/><text class="tick" x="40" y="137.6" text-anchor="end">500</text><line class="grid" x1="48" x2="668" y1="90.5" y2="90.5"/><text class="tick" x="40" y="94.5" text-anchor="end">750</text><line class="grid" x1="48" x2="668" y1="47.3" y2="47.3"/><text class="tick" x="40" y="51.3" text-anchor="end">1,000</text><path class="bar" tabindex="0" data-tip="0–10 AZN: 903 abunəçi (9.0%)" d="M49,220 V68.0 Q49,64.0 53,64.0 H105 Q109,64.0 109,68.0 V220 Z"/><text class="val" x="79.0" y="58.0" text-anchor="middle">903</text><path class="bar" tabindex="0" data-tip="10–20 AZN: 1,012 abunəçi (10.1%)" d="M111,220 V49.2 Q111,45.2 115,45.2 H167 Q171,45.2 171,49.2 V220 Z"/><text class="val" x="141.0" y="39.2" text-anchor="middle">1,012</text><path class="bar" tabindex="0" data-tip="20–30 AZN: 1,024 abunəçi (10.2%)" d="M173,220 V47.1 Q173,43.1 177,43.1 H229 Q233,43.1 233,47.1 V220 Z"/><text class="val" x="203.0" y="37.1" text-anchor="middle">1,024</text><path class="bar" tabindex="0" data-tip="30–40 AZN: 1,017 abunəçi (10.2%)" d="M235,220 V48.3 Q235,44.3 239,44.3 H291 Q295,44.3 295,48.3 V220 Z"/><text class="val" x="265.0" y="38.3" text-anchor="middle">1,017</text><path class="bar" tabindex="0" data-tip="40–50 AZN: 1,029 abunəçi (10.3%)" d="M297,220 V46.3 Q297,42.3 301,42.3 H353 Q357,42.3 357,46.3 V220 Z"/><text class="val" x="327.0" y="36.3" text-anchor="middle">1,029</text><path class="bar" tabindex="0" data-tip="50–60 AZN: 991 abunəçi (9.9%)" d="M359,220 V52.8 Q359,48.8 363,48.8 H415 Q419,48.8 419,52.8 V220 Z"/><text class="val" x="389.0" y="42.8" text-anchor="middle">991</text><path class="bar" tabindex="0" data-tip="60–70 AZN: 1,012 abunəçi (10.1%)" d="M421,220 V49.2 Q421,45.2 425,45.2 H477 Q481,45.2 481,49.2 V220 Z"/><text class="val" x="451.0" y="39.2" text-anchor="middle">1,012</text><path class="bar" tabindex="0" data-tip="70–80 AZN: 1,041 abunəçi (10.4%)" d="M483,220 V44.2 Q483,40.2 487,40.2 H539 Q543,40.2 543,44.2 V220 Z"/><text class="val" x="513.0" y="34.2" text-anchor="middle">1,041</text><path class="bar" tabindex="0" data-tip="80–90 AZN: 960 abunəçi (9.6%)" d="M545,220 V58.2 Q545,54.2 549,54.2 H601 Q605,54.2 605,58.2 V220 Z"/><text class="val" x="575.0" y="48.2" text-anchor="middle">960</text><path class="bar" tabindex="0" data-tip="90–100 AZN: 1,010 abunəçi (10.1%)" d="M607,220 V49.5 Q607,45.5 611,45.5 H663 Q667,45.5 667,49.5 V220 Z"/><text class="val" x="637.0" y="39.5" text-anchor="middle">1,010</text><line class="axis" x1="48" x2="668" y1="220" y2="220"/><text class="tick" x="48" y="237" text-anchor="middle">0</text><text class="tick" x="110" y="237" text-anchor="middle">10</text><text class="tick" x="172" y="237" text-anchor="middle">20</text><text class="tick" x="234" y="237" text-anchor="middle">30</text><text class="tick" x="296" y="237" text-anchor="middle">40</text><text class="tick" x="358" y="237" text-anchor="middle">50</text><text class="tick" x="420" y="237" text-anchor="middle">60</text><text class="tick" x="482" y="237" text-anchor="middle">70</text><text class="tick" x="544" y="237" text-anchor="middle">80</text><text class="tick" x="606" y="237" text-anchor="middle">90</text><text class="tick" x="668" y="237" text-anchor="middle">100</text><text class="axt" x="358" y="260" text-anchor="middle">Faktiki gəlir, AZN</text></svg></div>
+    </figure>
+    <p class="sample"><b>Nümunə şərh.</b> Faktiki gəlir 1 AZN ilə 100 AZN arasında demək olar bərabər paylanıb: hər 10 AZN-lik aralıqda təxminən 1,000 abunəçi var (ən az 903, ən çox 1,041). Orta gəlir 50.40, median 50.27 AZN-dir. Aydın pik yoxdur, yəni aşağı və yüksək gəlirli abunəçilər eyni sayda təmsil olunub.</p>
+  </div>
+
+  <div class="task">
+    <h3><span class="n">Tapşırıq 10</span> Gəlir fərqinin tarif üzrə Box-Whisker chartı</h3>
+    <ol class="steps">
+      <li><span>Raw-da filter aç, H sütununda yalnız «Yararlı» saxla.</span></li>
+      <li><span>B (Faktiki_Tariff) və I (Gelir_Ferqi) sütunlarını seç → Copy → yeni vərəqə Paste. Yalnız görünən 2,594 sətir köçür.</span></li>
+      <li><span>Köçürdüyün iki sütunu seç → <b>Insert → Insert Statistic Chart → Box and Whisker</b>.</span></li>
+      <li><span>Başlıq yaz, chartı Summary vərəqinə köçür.</span></li>
+    </ol>
+    <p class="trap">Filtrsiz qursan, abunəçilərin 74%-də fərq 0 olduğu üçün qutu 0 xəttinə sıxılır və bütün yararlılar ayrı nöqtələr kimi görünür. Müəllim məhz bu sadə variantı istəyirsə, onu da qur, amma şərhdə səbəbini yaz.</p>
+    <figure>
+      <figcaption>Gəlir fərqi, faktiki tarif üzrə (yalnız yararlı abunəçilər) <span>Excel qutuları şaquli çəkir; burada oxumaq asan olsun deyə üfüqidir. × işarəsi ortadır.</span></figcaption>
+      <div class="chart"><svg viewBox="0 36 680 260" role="img" aria-label="Gəlir fərqinin tarif üzrə box-whisker qrafiki: dörd tarifdə median təxminən −30 AZN"><line class="grid" x1="135" x2="135" y1="46" y2="252"/><text class="tick" x="135" y="268" text-anchor="middle">−80</text><line class="grid" x1="235" x2="235" y1="46" y2="252"/><text class="tick" x="235" y="268" text-anchor="middle">−60</text><line class="grid" x1="335" x2="335" y1="46" y2="252"/><text class="tick" x="335" y="268" text-anchor="middle">−40</text><line class="grid" x1="435" x2="435" y1="46" y2="252"/><text class="tick" x="435" y="268" text-anchor="middle">−20</text><line class="zero" x1="535" x2="535" y1="46" y2="252"/><text class="tick" x="535" y="268" text-anchor="middle">0</text><line class="grid" x1="635" x2="635" y1="46" y2="252"/><text class="tick" x="635" y="268" text-anchor="middle">+20</text><text class="cat" x="8" y="82">Ailəvi</text><line class="whisk" x1="135.0" x2="256.7" y1="78" y2="78"/><line class="whisk" x1="497.3" x2="628.7" y1="78" y2="78"/><line class="whisk" x1="135.0" x2="135.0" y1="72" y2="84"/><line class="whisk" x1="628.7" x2="628.7" y1="72" y2="84"/><rect class="box" x="256.7" y="66" width="240.7" height="24" rx="3"/><line class="med" x1="379.5" x2="379.5" y1="66" y2="90"/><path class="mean" d="M377.3,74 L385.3,82 M377.3,82 L385.3,74"/><text class="val" x="379.5" y="105" text-anchor="middle">median −31.09</text><rect class="hit" tabindex="0" data-tip="Ailəvi (633 abunəçi): min −80.00 · Q1 −55.66 · median −31.09 · Q3 −7.54 · maks +18.74 · orta −30.73" x="110" y="58" width="550" height="40"/><text class="anno" x="135.0" y="58" text-anchor="start">min</text><text class="anno" x="256.7" y="58" text-anchor="middle">Q1</text><text class="anno" x="379.5" y="58" text-anchor="middle">median</text><text class="anno" x="497.3" y="58" text-anchor="middle">Q3</text><text class="anno" x="628.7" y="58" text-anchor="end">maks</text><text class="cat" x="8" y="132">Gənc</text><line class="whisk" x1="137.2" x2="255.8" y1="128" y2="128"/><line class="whisk" x1="500.6" x2="629.7" y1="128" y2="128"/><line class="whisk" x1="137.2" x2="137.2" y1="122" y2="134"/><line class="whisk" x1="629.7" x2="629.7" y1="122" y2="134"/><rect class="box" x="255.8" y="116" width="244.9" height="24" rx="3"/><line class="med" x1="376.1" x2="376.1" y1="116" y2="140"/><path class="mean" d="M375.0,124 L383.0,132 M375.0,132 L383.0,124"/><text class="val" x="376.1" y="155" text-anchor="middle">median −31.78</text><rect class="hit" tabindex="0" data-tip="Gənc (661 abunəçi): min −79.55 · Q1 −55.85 · median −31.78 · Q3 −6.88 · maks +18.93 · orta −31.21" x="110" y="108" width="550" height="40"/><text class="cat" x="8" y="182">Sərbəst</text><line class="whisk" x1="135.1" x2="265.5" y1="178" y2="178"/><line class="whisk" x1="516.2" x2="630.0" y1="178" y2="178"/><line class="whisk" x1="135.1" x2="135.1" y1="172" y2="184"/><line class="whisk" x1="630.0" x2="630.0" y1="172" y2="184"/><rect class="box" x="265.5" y="166" width="250.7" height="24" rx="3"/><line class="med" x1="388.9" x2="388.9" y1="166" y2="190"/><path class="mean" d="M383.2,174 L391.2,182 M383.2,182 L391.2,174"/><text class="val" x="388.9" y="205" text-anchor="middle">median −29.21</text><rect class="hit" tabindex="0" data-tip="Sərbəst (641 abunəçi): min −79.99 · Q1 −53.90 · median −29.21 · Q3 −3.77 · maks +19.00 · orta −29.56" x="110" y="158" width="550" height="40"/><text class="cat" x="8" y="232">Uğurlu</text><line class="whisk" x1="136.0" x2="265.1" y1="228" y2="228"/><line class="whisk" x1="513.4" x2="629.9" y1="228" y2="228"/><line class="whisk" x1="136.0" x2="136.0" y1="222" y2="234"/><line class="whisk" x1="629.9" x2="629.9" y1="222" y2="234"/><rect class="box" x="265.1" y="216" width="248.2" height="24" rx="3"/><line class="med" x1="389.8" x2="389.8" y1="216" y2="240"/><path class="mean" d="M381.9,224 L389.9,232 M381.9,232 L389.9,224"/><text class="val" x="389.8" y="255" text-anchor="middle">median −29.04</text><rect class="hit" tabindex="0" data-tip="Uğurlu (659 abunəçi): min −79.79 · Q1 −53.98 · median −29.04 · Q3 −4.33 · maks +18.97 · orta −29.83" x="110" y="208" width="550" height="40"/><text class="axt" x="385" y="290" text-anchor="middle">Gəlir fərqi, AZN (20 − faktiki gəlir). Sıfırdan sol: şirkət itirir</text></svg></div>
+    </figure>
+    <p class="sample"><b>Nümunə şərh.</b> Dörd tarifin qutuları demək olar eynidir: median −29 ilə −32 AZN arasında, qutunun sərhədləri təxminən −55 və −5 AZN. Yəni tipik yararlı abunəçi Code tarifinə keçəndə şirkət ondan ayda 30 AZN az qazanır. Ən pis hal −80 AZN (indi 100 AZN ödəyən), ən yaxşı hal +19 AZN-dir (indi 1 AZN ödəyən). Tarif seçimi nəticəni dəyişmir, problem qiymətin özündədir.</p>
+  </div>
+
+  <p class="note">Şərhin quruluşu, hazır cümlə başlanğıcları və zəif-güclü nümunə <a href="#serh">Şərh</a> bölməsindədir.</p>
+</section>
+
+<section id="pivot">
+  <h2>PivotTable, Slicer, Excel Table</h2>
+  <p class="prose">Gün 7–8-in mövzusu. PivotTable düstur yazmadan çarpaz cədvəl qurur. Telecom tapşırığının cavablarını artıq bilirsən, ona görə eyni cədvəlləri Pivot ilə qurub tutuşdurmaq ən sürətli məşqdir.</p>
+  <p class="trap">Tapşırıqda «düsturlardan istifadə edərək doldurun» yazılıbsa, düsturla həll et və Pivot-u yalnız yoxlama üçün işlət. «Pivot qurun» yazılıbsa, aşağıdakı addımlarla get.</p>
+
+  <div class="sub">
+    <h3>Pivot qurmaq</h3>
+    <ol class="steps">
+      <li><span>Raw vərəqində məlumatın içində istənilən xanaya kliklə → <b>Insert → PivotTable</b>.</span></li>
+      <li><span>Pəncərədə Table/Range özü dolur (<code>Raw!$A$1:$I$10000</code>). <b>New Worksheet</b> seç → OK.</span></li>
+      <li><span>Sağda <b>PivotTable Fields</b> paneli açılır: yuxarıda sütun adları, aşağıda dörd qutu. Sahəni siçanla lazımi qutuya sürüklə.</span></li>
+    </ol>
+    <div class="tblwrap">
+    <table class="plain">
+      <thead><tr><th>Qutu</th><th>Nə edir</th><th>Telecom nümunəsi</th></tr></thead>
+      <tbody>
+        <tr><td>Rows</td><td>sətir başlıqları</td><td>Faktiki_Tariff</td></tr>
+        <tr><td>Columns</td><td>sütun başlıqları</td><td>Region</td></tr>
+        <tr><td>Values</td><td>hesablanan rəqəm</td><td>Sum of Faktiki_Gelir</td></tr>
+        <tr><td>Filters</td><td>bütün cədvələ şərt qoyur</td><td>Code_Tarifine_Yararliliq = Yararlı</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Telecom cavablarını Pivot ilə almaq</h3>
+    <div class="tblwrap">
+    <table class="plain">
+      <thead><tr><th>Tapşırıq</th><th>Rows</th><th>Columns</th><th>Values</th><th>Filters</th><th>Grand Total</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Faktiki_Tariff</td><td>Region</td><td>Mushteri_ID → Count</td><td>yoxdur</td><td>9,999</td></tr>
+        <tr><td>2</td><td>Faktiki_Tariff</td><td>Region</td><td>Faktiki_Gelir → Sum</td><td>yoxdur</td><td>503,964.47</td></tr>
+        <tr><td>4</td><td>Faktiki_Tariff</td><td>boş</td><td>Mushteri_ID → Count</td><td>Yararlı</td><td>2,594</td></tr>
+        <tr><td>5</td><td>Faktiki_Tariff</td><td>boş</td><td>Faktiki_Gelir → Sum</td><td>Yararlı</td><td>130,568.16</td></tr>
+        <tr><td>8</td><td>Faktiki_Tariff</td><td>Region</td><td>Gelir_Ferqi → Sum</td><td>yoxdur</td><td>−78,688.16</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="prose">Mətn sütununu Values-a atanda Excel özü Count seçir, rəqəm sütununda Sum. İç xanalar <a href="#telecom">Telecom həlli</a> bölməsindəki cavab cədvəlləri ilə eyni olmalıdır.</p>
+    <p class="trap">Pivot özü yenilənmir. H və I sütunlarını pivotu qurandan sonra doldurmusansa, pivota sağ klik → <b>Refresh</b> (<kbd>Alt</kbd>+<kbd>F5</kbd>). Yeni sütun siyahıda yoxdursa: PivotTable Analyze → Change Data Source.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Value Field Settings: cəm, say, faiz</h3>
+    <p class="prose">Values qutusundakı sahəyə kliklə → <b>Value Field Settings</b>. Pəncərədə iki vərəqə var.</p>
+    <ul>
+      <li><b>Summarize Values By</b>: Sum, Count, Average, Max, Min. Hesablamanın növünü dəyişir.</li>
+      <li><b>Show Values As</b>: eyni rəqəmi pay kimi göstərir: % of Grand Total, % of Column Total, % of Row Total. Pivotdakı rəqəmə sağ kliklə də açılır.</li>
+      <li><b>Number Format</b>: min ayırıcısı və onluq yerlər.</li>
+    </ul>
+    <p class="prose">Nümunə: Tapşırıq 1 pivotunda Show Values As → % of Grand Total seçsən, Grand Total sütununda Uğurlu 25.58%, Gənc 25.53%, Ailəvi 24.50%, Sərbəst 24.38% görünür. Şərh üçün lazım olan faizlər hazır gəlir.</p>
+    <ul>
+      <li>Həm rəqəmi, həm faizi görmək üçün eyni sahəni Values-a iki dəfə sürüklə, birində Show Values As seç.</li>
+      <li>Values-da iki sahə olanda Columns qutusunda «Σ Values» yaranır. Onu Rows-a sürükləsən, göstəricilər alt-alta düzülür. Gün 8-də Sifariş Sayı və Bəyan Edilmiş Gəlir belə göstərilib.</li>
+      <li>Rows-a iki sahə qoysan (üstdə Faktiki_Tariff, altda Region), ikinci sahə birincinin içində qruplaşır. Sıranı dəyişsən cədvəl də dəyişir.</li>
+    </ul>
+    <p class="trap">Rəqəm gözləniləndən çox kiçikdirsə, Excel Sum əvəzinə Count seçib. Sütunda boş xana və ya mətn olanda belə olur. Value Field Settings-dən Sum-a qaytar.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Pivotun dizaynı (Gün 8)</h3>
+    <div class="tblwrap">
+    <table class="plain">
+      <thead><tr><th>Design vərəqəsində</th><th>Nə edir</th></tr></thead>
+      <tbody>
+        <tr><td>Report Layout → Tabular Form</td><td>Rows-dakı hər sahəni ayrı sütuna qoyur. Hesabat üçün ən oxunaqlı forma.</td></tr>
+        <tr><td>Report Layout → Outline Form</td><td>Hər sahə ayrı sütundadır, alt səviyyə bir sətir aşağıdan başlayır.</td></tr>
+        <tr><td>Report Layout → Compact Form</td><td>Standart forma: bütün səviyyələr bir sütunda, içəri çəkilmiş.</td></tr>
+        <tr><td>Repeat All Item Labels</td><td>Boş qalan qrup adlarını hər sətirdə təkrarlayır.</td></tr>
+        <tr><td>Subtotals, Grand Totals</td><td>Ara cəmləri və yekunu göstərir və ya gizlədir.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>Slicer və Timeline</h3>
+    <ol class="steps">
+      <li><span>Pivota kliklə → <b>PivotTable Analyze → Insert Slicer</b> → sahəni işarələ (məsələn Region) → OK.</span></li>
+      <li><span>Düyməyə kliklə: pivot həmin dəyərə görə süzülür. Bir neçəsini seçmək üçün <kbd>Ctrl</kbd> basılı saxla. Sağ üst küncdəki huni işarəsi filteri təmizləyir.</span></li>
+      <li><span>Slicer vərəqəsində Columns rəqəmini artırsan, düymələr yan-yana düzülür.</span></li>
+      <li><span>Timeline: <b>PivotTable Analyze → Insert Timeline</b>. Yalnız tarix sütunu ilə işləyir; il, rüb, ay və gün üzrə süzür.</span></li>
+    </ol>
+    <p class="prose muted">Telecom faylında tarix sütunu yoxdur. Timeline-ı Task 1-in Raw Data vərəqində (Sifariş Tarixi) sına.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Excel Table (Gün 7)</h3>
+    <ul>
+      <li>Məlumatın içində bir xanaya kliklə → <kbd>Ctrl</kbd>+<kbd>T</kbd> (Insert → Table) → «My table has headers» işarəli olsun → OK.</li>
+      <li>Cədvəl statik deyil: altına yeni sətir yazanda özü genişlənir, filter düymələri hazır gəlir.</li>
+      <li>Hesablanan sütun: yeni sütunun ilk xanasına düstur yazırsan, bütün sütun özü dolur. Slayddakı nümunə: <code class="fx">=MONTH([@[Sifariş Tarixi]])</code>. <code>[@Sütun]</code> «bu sətirdəki həmin sütun» deməkdir; xanaya siçanla klikləsən Excel özü yazır.</li>
+      <li>Table Design vərəqəsi: Table Name, Total Row, Remove Duplicates, Convert to Range, Insert Slicer, Summarize with PivotTable.</li>
+      <li>Pivotun mənbəyi Table olsa, yeni sətirlər Refresh-dən sonra pivota özü daxil olur.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="task1">
+  <h2>Task 1 işinin analizi</h2>
+  <p class="prose">PDF-də yalnız nəticələr görünür, düsturlar yox. Ona görə düsturlarını yoxlaya bilmədim, amma rəqəmlərin müəllimin slaydlarındakı nəticələrlə üst-üstə düşür: Gün 3-dəki 11,752 / 6,994 / 4,051 və Gün 4-dəki Fraud chartı (−94, 320, 13, …, −72).</p>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Tapşırıq</th><th>Nə yoxlanırdı</th><th>Arxasındakı düstur</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Daşınma Növü × Segment: sifariş sayı (9,994)</td><td><code>COUNTIFS</code></td></tr>
+      <tr><td>2, 3</td><td>Satılmış məhsul sayı (37,873) və gəlir (2,297,200.86)</td><td><code>SUMIFS</code></td></tr>
+      <tr><td>4, 5</td><td>Sifariş və məhsul başına gəlir</td><td>Tapşırıq 3 ÷ Tapşırıq 1 və 3 ÷ 2</td></tr>
+      <tr><td>6</td><td>İl × Segment: gəlir, sifariş, məhsul</td><td><code>SUMIFS</code>, <code>COUNTIFS</code></td></tr>
+      <tr><td>7</td><td>Line, Bar, Pie chart</td><td>Insert → Chart</td></tr>
+      <tr><td>8</td><td>Ən azı 5 nəticə</td><td>mətn (6 yazmısan)</td></tr>
+      <tr><td>9</td><td>Raw-da yeni sütunlar: faktiki vahid qiymət, status, gəlir fərqi</td><td>bölmə, <code>IF</code>, vurma və çıxma</td></tr>
+      <tr><td>10</td><td>Fraud halları üçün İl × Kateqoriya fərq cədvəli + Bar chart</td><td><code>SUMIFS</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="sub">
+    <h3>Güclü tərəflər</h3>
+    <ul>
+      <li>Toplam xanasındakı nisbətlər düzgündür: 229.86 = 2,297,200.86 ÷ 9,994. Ortaların ortasını götürməmisən, toplamı toplama bölmüsən.</li>
+      <li>Şərhlərdə rəqəm, faiz və səbəb var. «Sifariş sayı gəlirdən sürətli artıb, deməli orta sifariş dəyəri azalıb» kimi nəticə yaxşı analizdir.</li>
+      <li>Color Scale toplamlara tətbiq edilməyib, chartlarda toplam yoxdur.</li>
+    </ul>
+  </div>
+  <div class="sub">
+    <h3>İmtahanda düzəlt</h3>
+    <ul>
+      <li>Pie chartda yalnız bir dilimdə etiket var (9.837; 26,0%), iki dilim də oxşar narıncı rəngdədir. Bütün dilimlərə Data Labels əlavə et və fərqli rənglər seç.</li>
+      <li>Cədvəllərdə rəqəmlər 1.358.215,74, şərhlərdə 2,297,200.86 formatındadır. Birini seç və hər yerdə eynisini işlət.</li>
+      <li>İş Google Sheets-də hazırlanıb. İmtahan Excel-dədirsə, Histogram və Box-Whisker menyusunu Excel-də bir dəfə əvvəlcədən aç.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sehvler">
+  <h2>Səhvlər və onların mənası</h2>
+  <div class="tblwrap">
+  <table class="plain">
+    <thead><tr><th>Nə görürsən</th><th>Səbəb</th><th>Həll</th></tr></thead>
+    <tbody>
+      <tr><td><code>#NAME?</code></td><td>Funksiya adı səhv yazılıb və ya mətn dırnaqsızdır</td><td>Adı yoxla; mətni <code>"…"</code> içinə al</td></tr>
+      <tr><td><code>#VALUE!</code></td><td>Rəqəm gözlənən yerdə mətn var; SEARCH tapmayıb; SUMIFS aralıqları fərqli ölçüdədir</td><td>Bütün aralıqlar eyni olsun: hamısı bütöv sütun</td></tr>
+      <tr><td><code>#DIV/0!</code></td><td>Sıfıra bölmə</td><td><code class="fx">=IF(ISERROR(A2/B2),0,A2/B2)</code></td></tr>
+      <tr><td><code>#N/A</code></td><td>VLOOKUP və ya MATCH dəyəri tapmayıb</td><td>Yazılışı və boşluqları yoxla; sonuncu arqument FALSE / 0</td></tr>
+      <tr><td><code>#NUM!</code></td><td>Riyazi cəhətdən mümkün olmayan hesab: mənfi ədədin kökü</td><td><code class="fx">=IF(A2&lt;0,"",SQRT(A2))</code></td></tr>
+      <tr><td><code>#REF!</code></td><td>Silinmiş xanaya istinad; VLOOKUP-da sütun nömrəsi cədvəldən böyükdür</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>; sütun nömrəsini düzəlt</td></tr>
+      <tr><td><code>#####</code></td><td>Sütun dardır</td><td>Sütun sərhədinə iki dəfə kliklə</td></tr>
+      <tr><td>Nəticə 0</td><td>$ unudulub; başlıq mətni Raw-dakından fərqlidir; COUNTIFS və SUMIFS qarışdırılıb</td><td>Xanaya iki dəfə kliklə, rəngli çərçivələrin hara baxdığını gör</td></tr>
+      <tr><td>Düstur mətn kimi görünür</td><td><code>=</code> unudulub və ya xana Text formatındadır</td><td>Formatı General et, <kbd>F2</kbd> → <kbd>Enter</kbd></td></tr>
+      <tr><td>«There's a problem with this formula»</td><td>Ayırıcı səhvdir və ya mötərizə bağlanmayıb</td><td>Vergülü nöqtəli vergüllə əvəz et; mötərizələri say</td></tr>
+      <tr><td>Bütün xanalar eyni rəngdə</td><td>Color Scale-ə toplam da daxil edilib</td><td>Clear Rules, yalnız iç xanaları seçib yenidən tətbiq et</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="sub">
+    <h3>Gün 7-də keçilən üç xəta və keçilən funksiyalarla həlli</h3>
+    <p class="prose"><code>#N/A</code>: VLOOKUP axtarılan ID-ni cədvəldə tapmayıb. Düstur düzgündür, problem məlumatdadır (çox vaxt artıq boşluq və ya fərqli yazılış).</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(ISERROR(VLOOKUP(A2,'Raw Data'!A:I,9,0)),"Tapılmadı",VLOOKUP(A2,'Raw Data'!A:I,9,0))</code><button class="copy" type="button">Kopyala</button></div>
+    <p class="prose"><code>#VALUE!</code>: SEARCH mətni tapmayıb (slaydda «2015» sözü CA-2016-152156 içində axtarılır) və ya mətn ədədə bölünür (<code>"Novruz"/2</code>).</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(ISNUMBER(SEARCH("2015",A2)),"2015-dir","2015 deyil")</code><button class="copy" type="button">Kopyala</button></div>
+    <p class="prose"><code>#NUM!</code>: funksiyanın arqumenti riyazi cəhətdən yararsızdır (slaydda <code>SQRT(-2)</code>).</p>
+    <div class="fbar"><span class="ico">fx</span><code class="fx">=IF(A2&lt;0,"",SQRT(A2))</code><button class="copy" type="button">Kopyala</button></div>
+    <p class="prose muted">«Gün 7 dərs materialı» mətnində daha qısa yol da var: <code class="fx">=IFERROR(A2/B2,0)</code>. IFERROR slaydlarda yoxdur. Müəllim dərsdə göstəribsə işlət, əmin deyilsənsə IF + ISERROR yaz.</p>
+  </div>
+
+  <div class="sub">
+    <h3>İmtahan günü</h3>
+    <ul>
+      <li>Əvvəl bütün tapşırıqları oxu. Sonrakı tapşırıqlar əvvəlkilərin nəticəsinə söykənir (Telecom-da 4, 5, 7, 8-in hamısı 3-dən asılıdır).</li>
+      <li>Raw-da yeni sütunu yazan kimi yoxla: filterlə 2–3 sətrə bax, şərtlər doğrudanmı ödənir.</li>
+      <li>Hər cədvəldə bir xananı filter + status sətri ilə yoxla. Toplamın toplamı ümumi sətir sayına (və ya ümumi cəmə) bərabər olmalıdır.</li>
+      <li>Faylı tez-tez saxla: <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+      <li>Vaxt azdırsa: əvvəl cədvəllər və düsturlar, sonra Color Scale, sonra chartlar, ən sonda şərhlər. Qısa şərh boş qutudan yaxşıdır.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="test">
+  <h2>Özünü yoxla</h2>
+  <p class="prose">Cavabı açmazdan əvvəl düsturu Excel-də yaz. 16 sualdan 13-nü rahat cavablandırırsansa, hazırsan.</p>
+  <div class="quiz">
+    <details><summary>1. Uğurlu tarifində, Gəncədə neçə abunəçi var? Düsturu yaz.</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!B:B,"Uğurlu",Raw!C:C,"Gəncə")</code><button class="copy" type="button">Kopyala</button></div><p>Cavab: <b>521</b>.</p></div></details>
+    <details><summary>2. Sərbəst tarifinin Bakıdakı ümumi gəliri nə qədərdir?</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!G:G,Raw!B:B,"Sərbəst",Raw!C:C,"Bakı")</code><button class="copy" type="button">Kopyala</button></div><p>Cavab: <b>26,101.16</b>.</p></div></details>
+    <details><summary>3. =SUMIFS(Raw!G:G,Raw!B:B,A19,Raw!C:C,B18) düsturunu sağa dartanda niyə 0 çıxır?</summary><div><p>$ yoxdur. Sağa dartanda G:G → H:H, B:B → C:C, A19 → B19 olur və düstur başqa sütunlara baxır. Düzgün variant:</p><div class="fbar"><span class="ico">fx</span><code class="fx">=SUMIFS(Raw!$G:$G,Raw!$B:$B,$A19,Raw!$C:$C,B$18)</code><button class="copy" type="button">Kopyala</button></div></div></details>
+    <details><summary>4. COUNT və COUNTA arasında fərq nədir?</summary><div><p>COUNT yalnız rəqəmləri sayır. COUNTA mətn daxil bütün dolu xanaları sayır. Raw!G:G üçün 9,999 və 10,000 (başlıq mətndir).</p></div></details>
+    <details><summary>5. =MID("CA-2016-152156",4,4) nə qaytarır?</summary><div><p><b>2016</b>. 4-cü simvoldan başlayıb 4 simvol götürür. Nəticə mətndir.</p></div></details>
+    <details><summary>6. SMS-i 0 olan və ya interneti 0 olan abunəçini «Passiv», qalanını «Aktiv» adlandır.</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=IF(OR(F2=0,E2=0),"Passiv","Aktiv")</code><button class="copy" type="button">Kopyala</button></div><p>«Və ya» OR deməkdir: bir şərt bəs edir.</p></div></details>
+    <details><summary>7. Danışığı 2000 dəqiqədən çox və gəliri 30 AZN-dən az olan abunəçilərin sayı?</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=COUNTIFS(Raw!D:D,"&gt;2000",Raw!G:G,"&lt;30")</code><button class="copy" type="button">Kopyala</button></div><p>Cavab: <b>978</b>. Müqayisə işarəsi rəqəmlə birgə dırnaqda yazılır.</p></div></details>
+    <details><summary>8. Color Scale tətbiq edərkən Toplam sətrini niyə seçmirik?</summary><div><p>Toplam həmişə ən böyük rəqəmdir. Daxil olsa, şkalanın yuxarı ucunu tutur və iç xanalar arasındakı fərq görünmür.</p></div></details>
+    <details><summary>9. Box-Whisker chartında qutunun içindəki xətt və × işarəsi nədir?</summary><div><p>Xətt mediandır (dəyərlərin yarısı ondan kiçik, yarısı böyük). × ədədi ortadır. Qutunun kənarları Q1 və Q3-dür: dəyərlərin orta 50%-i qutunun içindədir.</p></div></details>
+    <details><summary>10. VLOOKUP-un sonuncu arqumentinə niyə FALSE yazırıq?</summary><div><p>FALSE dəqiq uyğunluq axtarır. Yazılmasa və ya TRUE olsa, Excel təxmini uyğunluq axtarır və sıralanmamış cədvəldə səhv sətri qaytara bilər.</p></div></details>
+    <details><summary>11. A2-də tarif adı var. Tapşırıq 4 cədvəlindən (A61:B64) həmin tarifin yararlı abunəçi sayını INDEX + MATCH ilə gətir.</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=INDEX($B$61:$B$64,MATCH(A2,$A$61:$A$64,0))</code><button class="copy" type="button">Kopyala</button></div><p>MATCH tarifin sırasını tapır, INDEX həmin sıradakı sayı qaytarır. «Gənc» üçün <b>661</b>.</p></div></details>
+    <details><summary>12. B2 boşdursa «Məlumat yoxdur», doludursa B2-nin özünü göstər.</summary><div><div class="fbar"><span class="ico">fx</span><code class="fx">=IF(ISBLANK(B2),"Məlumat yoxdur",B2)</code><button class="copy" type="button">Kopyala</button></div></div></details>
+    <details><summary>13. Tarif × Region üzrə abunəçi sayını PivotTable ilə necə qurarsan?</summary><div><p>Raw-da bir xanaya kliklə → Insert → PivotTable → OK. Faktiki_Tariff → Rows, Region → Columns, Mushteri_ID → Values (Count). Grand Total <b>9,999</b> olmalıdır.</p></div></details>
+    <details><summary>14. Pivotda rəqəm əvəzinə hər xananın ümumi cəmdəki payını necə göstərərsən?</summary><div><p>Rəqəmə sağ klik → Show Values As → % of Grand Total. Və ya Value Field Settings → Show Values As vərəqəsi.</p></div></details>
+    <details><summary>15. Raw-da H sütununu doldurdun, amma pivotda nəticə dəyişmir. Niyə?</summary><div><p>Pivot özü yenilənmir. Pivota sağ klik → Refresh (Alt+F5). Mənbə aralığı dəyişibsə: PivotTable Analyze → Change Data Source.</p></div></details>
+    <details><summary>16. A2 = CA-2016-152156. =SEARCH("2015",A2) nə qaytarır və necə düzəldilir?</summary><div><p><code>#VALUE!</code>, çünki «2015» mətndə yoxdur.</p><div class="fbar"><span class="ico">fx</span><code class="fx">=IF(ISNUMBER(SEARCH("2015",A2)),"2015-dir","2015 deyil")</code><button class="copy" type="button">Kopyala</button></div></div></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Mənbə: Day 1–8 slaydları, Gün 7 dərs materialı, Telecom Dichotomy tapşırıq faylı və Task 1 PDF-i. Telecom rəqəmləri Raw vərəqindən hesablanıb və həll faylındakı düsturlarla yoxlanıb.</p>
+</footer>
+
+<div id="tip" hidden></div>
+
+<script>
+(function(){
+  // Arqument ayırıcısı: , ↔ ;
+  var codes = Array.prototype.slice.call(document.querySelectorAll('code.fx'));
+  codes.forEach(function(c){ c.dataset.src = c.textContent; });
+  function toSemi(s){
+    var out = '', q = false;
+    for (var i = 0; i < s.length; i++){
+      var ch = s[i];
+      if (ch === '"') { q = !q; out += ch; }
+      else if (!q && ch === ',') out += ';';
+      else if (!q && ch === '.' && /\d/.test(s[i-1] || '') && /\d/.test(s[i+1] || '')) out += ',';
+      else out += ch;
+    }
+    return out;
+  }
+  var bComma = document.getElementById('sep-comma'), bSemi = document.getElementById('sep-semi');
+  function setSep(semi, save){
+    codes.forEach(function(c){ c.textContent = semi ? toSemi(c.dataset.src) : c.dataset.src; });
+    bComma.setAttribute('aria-pressed', String(!semi));
+    bSemi.setAttribute('aria-pressed', String(semi));
+    if (save) { try { localStorage.setItem('sep', semi ? ';' : ','); } catch(e){} }
+  }
+  bComma.addEventListener('click', function(){ setSep(false, true); });
+  bSemi.addEventListener('click', function(){ setSep(true, true); });
+  try { if (localStorage.getItem('sep') === ';') setSep(true, false); } catch(e){}
+
+  // Kopyala düymələri
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.copy') : null;
+    if (!b) return;
+    var code = b.parentNode.querySelector('code');
+    var text = code.textContent;
+    function done(){ b.textContent = 'Kopyalandı'; setTimeout(function(){ b.textContent = 'Kopyala'; }, 1400); }
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(code);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Seçildi: Ctrl+C'; setTimeout(function(){ b.textContent = 'Kopyala'; }, 2200);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    } catch(err){ fallback(); }
+  });
+
+  // Plan siyahısı
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#planlist input'));
+  var prog = document.getElementById('progress');
+  function refresh(){
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    prog.textContent = n + ' / ' + boxes.length + ' addım tamamlanıb';
+  }
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('plan') || '{}') || {}; } catch(e){ saved = {}; }
+  boxes.forEach(function(b){
+    if (saved[b.id]) b.checked = true;
+    b.addEventListener('change', function(){
+      saved[b.id] = b.checked;
+      try { localStorage.setItem('plan', JSON.stringify(saved)); } catch(e){}
+      refresh();
+    });
+  });
+  refresh();
+
+  // Qrafik ipucları
+  var tip = document.getElementById('tip');
+  function show(el, x, y){
+    tip.textContent = el.getAttribute('data-tip'); tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(8, x + 12), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 8) top = y + 16;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-tip]')).forEach(function(el){
+    el.addEventListener('pointermove', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', function(){ tip.hidden = true; });
+    el.addEventListener('focus', function(){ var r = el.getBoundingClientRect(); show(el, r.left + r.width/2, r.top); });
+    el.addEventListener('blur', function(){ tip.hidden = true; });
+  });
+})();
+</script>
+</body></html>
