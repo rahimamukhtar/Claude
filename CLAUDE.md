@@ -2,6 +2,12 @@
 
 Bu repo Rahima M.-in "Excel for Business" kursu üzrə tapşırıqlarıdır. Hər yeni Excel tapşırığında aşağıdakı qaydalara əməl et.
 
+## İş rejimi
+
+- İstifadəçi tapşırığı verib dərsə fokuslanır, iş zamanı cavab verə bilmir. Tapşırığı əvvəldən sona müstəqil həll et, sual verib gözləmə.
+- İki mənalı yerdə ən əsaslı variantı seç, işi davam etdir, seçimi yekun hesabatda qısaca qeyd et.
+- Fayl hazır olanda: commit et, push et, istifadəçiyə göndər, qısa hesabat yaz (nə edildi, hansı qərarlar verildi, nə yoxlandı, nə yoxlanmadı).
+
 ## Metodlar haradan seçilir
 
 - Dərsdə keçilən funksiya və alətlər `excel-imtahan/Excel_Imtahan_Beledcisi.html` bələdçisindədir (8 dərs). Metodu oradan seç.
